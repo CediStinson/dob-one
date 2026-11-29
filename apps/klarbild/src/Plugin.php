@@ -7,10 +7,12 @@
 
 namespace Klarbild;
 
+use Klarbild\Admin\LogPage;
 use Klarbild\Admin\MediaLibrary;
 use Klarbild\Admin\SettingsPage;
 use Klarbild\Embed\Writer;
 use Klarbild\Front\Overlay;
+use Klarbild\Log\Log;
 use Klarbild\Media\Status;
 
 if (!defined('ABSPATH')) {
@@ -37,10 +39,13 @@ final class Plugin
         add_action('klarbild_status_changed', [Writer::class, 'onStatusChanged']);
         // Visible label and alt text note on the website. Each callback skips the admin itself.
         Overlay::register();
+        // Labeling log (own table, created on activation and after updates).
+        Log::register();
 
         if (is_admin()) {
             (new SettingsPage())->register();
             (new MediaLibrary())->register();
+            (new LogPage())->register();
             add_filter(
                 'plugin_action_links_' . plugin_basename(KLARBILD_FILE),
                 [self::class, 'actionLinks']

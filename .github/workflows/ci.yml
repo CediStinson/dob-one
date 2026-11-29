@@ -31,6 +31,7 @@ jobs:
         with:
           php-version: ${{ matrix.php }}
           tools: phpunit:9.6
+          extensions: mbstring, gd, pdo_sqlite
           coverage: none
       - name: PHP-Lint
         run: find apps/klarbild -name '*.php' -print0 | xargs -0 -n1 php -l

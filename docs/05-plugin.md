@@ -117,6 +117,13 @@ Zahlungsbereitschaft testen, bevor Pro gebaut wird: Im Plugin (Einstellungsseite
 - Geprüft: 27 neue PHP-Tests (u. a. Escaping, keine Doppelung, Cover), Darstellung in Chromium mit vom PHP erzeugtem Markup (Bild-Block mit Link, volle Breite, schmale Spalte, Cover, alle Ecken und Farben).
 - Offen: Test gegen echtes WordPress mit verbreiteten Themes (Twenty Twenty-Five, Astra, GeneratePress) und Page-Buildern (Elementor, Divi). CSS-Hintergründe werden nicht erfasst (im Einstellungstext genannt). Themes mit Selektoren wie `figure > img` können durch den Wrapper anders aussehen.
 
+## Stand Log (T24a, 29.11.2026)
+
+- `src/Log/Log.php`: Tabelle `wp_klarbild_log` (dbDelta, beim Aktivieren und nach Updates über `klarbild_db_version`). Eintrag bei jeder echten Status-Änderung (Erkennung, von Hand, Sammelaktion, zurück auf automatisch; Action `klarbild_status_recorded` aus `Status`) und bei jedem IPTC-Schreiben (`klarbild_iptc_written`, Anzahl Dateien). Gespeichert: Zeit (UTC), Anhang-ID, Dateiname zum Zeitpunkt, Ereignis, alt/neu, Quelle, Benutzer-ID + Login. Kein Eintrag ohne Änderung. Fehlt die Tabelle, läuft der Upload trotzdem.
+- `src/Admin/LogPage.php`: Medien > Klarbild log (nur `manage_options`), Filter Status/Ereignis, 50 pro Seite, CSV-Export über `admin-post.php` mit Nonce. CSV: UTF-8 mit BOM, Semikolon (Filter `klarbild_csv_delimiter`), älteste zuerst, Keyset-Paging in 500er-Schritten, Schutz gegen Formeln (CSV-Injection).
+- Uninstall behält die Tabelle (Nachweis), löscht nur Optionen. Datenschutz-Hinweis fürs Readme: Log enthält Login-Namen der Redakteure.
+- Tests: 19 PHP-Tests, `$wpdb` in den Tests auf SQLite (PDO), Schema wird dafür übersetzt.
+
 ## Vorschlag Tickets
 
 1. **T20** Klarbild-Grundgerüst in `apps/klarbild/` (Plugin-Header, Einstellungsseite, CI-Job PHP-Lint + PHPUnit), ohne Funktion.

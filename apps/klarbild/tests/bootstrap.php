@@ -30,6 +30,10 @@ function klarbild_wp_reset(): void
     $GLOBALS['klarbild_wp']['styles'] = [];
     $GLOBALS['klarbild_wp']['thumbnail'] = 0;
     $GLOBALS['klarbild_wp']['filter_values'] = [];
+    $GLOBALS['klarbild_wp']['user'] = (object) ['ID' => 1, 'user_login' => 'admin'];
+    $GLOBALS['klarbild_wp']['activation'] = $GLOBALS['klarbild_wp']['activation'] ?? null;
+    $GLOBALS['wpdb'] = new Klarbild_Test_Wpdb();
+    \Klarbild\Log\Log::install();
     $GLOBALS['pagenow'] = 'upload.php';
     $_GET = [];
 }
@@ -259,6 +263,140 @@ function plugins_url($path = '', $plugin = '')
 function get_post_thumbnail_id($post = null)
 {
     return $GLOBALS['klarbild_wp']['thumbnail'] ?? 0;
+}
+
+if (!defined('ARRAY_A')) {
+    define('ARRAY_A', 'ARRAY_A');
+}
+
+/**
+ * $wpdb on SQLite (in memory). Only the methods the plugin uses. dbDelta gets a translated schema.
+ */
+final class Klarbild_Test_Wpdb
+{
+    /** @var string */
+    public $prefix = 'wp_';
+
+    /** @var \PDO */
+    public $pdo;
+
+    /** @var string[] */
+    public $queries = [];
+
+    public function __construct()
+    {
+        $this->pdo = new \PDO('sqlite::memory:');
+        $this->pdo->setAttribute(\PDO::ATTR_ERRMODE, \PDO::ERRMODE_EXCEPTION);
+    }
+
+    public function get_charset_collate()
+    {
+        return 'DEFAULT CHARACTER SET utf8mb4';
+    }
+
+    public function prepare($sql, ...$args)
+    {
+        $i = 0;
+        return preg_replace_callback('/%[dsf]/', function ($m) use (&$i, $args) {
+            $value = $args[$i++];
+            if ($m[0] === '%d') {
+                return (string) (int) $value;
+            }
+            if ($m[0] === '%f') {
+                return (string) (float) $value;
+            }
+            return $this->pdo->quote((string) $value);
+        }, $sql);
+    }
+
+    public function insert($table, $data, $format = null)
+    {
+        $cols = array_keys($data);
+        try {
+            $stmt = $this->pdo->prepare('INSERT INTO ' . $table . ' (' . implode(',', $cols) . ') VALUES (' . implode(',', array_fill(0, count($cols), '?')) . ')');
+            return $stmt->execute(array_values($data)) ? 1 : false;
+        } catch (\PDOException $e) {
+            return false;
+        }
+    }
+
+    public function get_var($sql)
+    {
+        $this->queries[] = $sql;
+        return $this->pdo->query($sql)->fetchColumn();
+    }
+
+    public function get_results($sql, $output = 'OBJECT')
+    {
+        $this->queries[] = $sql;
+        return $this->pdo->query($sql)->fetchAll(\PDO::FETCH_ASSOC);
+    }
+}
+
+/** Translates the MySQL schema of the log to SQLite, enough for tests. */
+function dbDelta($sql)
+{
+    $GLOBALS['klarbild_wp']['dbdelta'][] = $sql;
+    $sql = preg_replace('/\) DEFAULT CHARACTER SET \w+;$/', ');', $sql);
+    $sql = preg_replace('/bigint\(20\) unsigned NOT NULL AUTO_INCREMENT/', 'INTEGER PRIMARY KEY AUTOINCREMENT', $sql);
+    $sql = preg_replace('/,\s*PRIMARY KEY\s+\(id\)/', '', $sql);
+    $sql = preg_replace('/,\s*KEY \w+ \(\w+\)/', '', $sql);
+    $sql = preg_replace('/bigint\(20\) unsigned/', 'INTEGER', $sql);
+    $sql = str_replace('CREATE TABLE', 'CREATE TABLE IF NOT EXISTS', $sql);
+    $GLOBALS['wpdb']->pdo->exec($sql);
+    return [];
+}
+
+function update_option($name, $value)
+{
+    $GLOBALS['klarbild_wp']['options'][$name] = $value;
+    return true;
+}
+
+function register_activation_hook($file, $callback)
+{
+    $GLOBALS['klarbild_wp']['activation'] = $callback;
+}
+
+function wp_basename($path)
+{
+    return basename(str_replace('\\', '/', (string) $path));
+}
+
+function wp_get_current_user()
+{
+    return $GLOBALS['klarbild_wp']['user'];
+}
+
+function add_media_page($title, $menu, $cap, $slug, $callback)
+{
+    $GLOBALS['klarbild_wp']['pages'][$slug] = ['cap' => $cap, 'callback' => $callback, 'parent' => 'upload.php'];
+    return 'media_page_' . $slug;
+}
+
+function get_edit_post_link($id, $context = 'display')
+{
+    return 'https://example.test/wp-admin/post.php?post=' . (int) $id . '&action=edit';
+}
+
+function wp_date($format, $timestamp = null)
+{
+    return gmdate($format, $timestamp);
+}
+
+function wp_nonce_field($action)
+{
+    echo '<input type="hidden" name="_wpnonce" value="nonce-' . esc_attr($action) . '">';
+}
+
+function home_url($path = '')
+{
+    return 'https://www.Beispiel-Seite.de' . $path;
+}
+
+function wp_parse_url($url, $component = -1)
+{
+    return parse_url($url, $component);
 }
 
 require dirname(__DIR__) . '/klarbild.php';

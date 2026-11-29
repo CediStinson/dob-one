@@ -80,9 +80,11 @@ final class Status
         } else {
             delete_post_meta($id, self::META_GENERATOR);
         }
-        if (self::get($id)['source'] !== 'manual') {
+        $before = self::get($id);
+        if ($before['source'] !== 'manual') {
             update_post_meta($id, self::META_STATUS, $verdict);
             update_post_meta($id, self::META_SOURCE, 'detected');
+            self::recorded($id, $before, $verdict, 'detected');
         }
         return $verdict;
     }
@@ -93,22 +95,41 @@ final class Status
         if (!in_array($status, self::MANUAL, true)) {
             return false;
         }
+        $before = self::get($id);
         update_post_meta($id, self::META_STATUS, $status);
         update_post_meta($id, self::META_SOURCE, 'manual');
+        self::recorded($id, $before, $status, 'manual');
         return true;
     }
 
     /** Back to the detected verdict (or "not checked" if never detected). */
     public static function resetToDetected(int $id): void
     {
+        $before = self::get($id);
         $detected = (string) get_post_meta($id, self::META_DETECTED, true);
         if (in_array($detected, self::STATUSES, true)) {
             update_post_meta($id, self::META_STATUS, $detected);
             update_post_meta($id, self::META_SOURCE, 'detected');
+            self::recorded($id, $before, $detected, 'detected');
             return;
         }
         delete_post_meta($id, self::META_STATUS);
         delete_post_meta($id, self::META_SOURCE);
+        self::recorded($id, $before, null, 'detected');
+    }
+
+    /**
+     * Announces a real change (status or source) for the log. Nothing fires if both stay the same.
+     *
+     * @param array{status: string|null, source: string|null, generator: string} $before
+     */
+    private static function recorded(int $id, array $before, ?string $status, string $source): void
+    {
+        $sourceAfter = $status === null ? null : $source;
+        if ($before['status'] === $status && $before['source'] === $sourceAfter) {
+            return;
+        }
+        do_action('klarbild_status_recorded', $id, (string) $before['status'], (string) $status, $source);
     }
 
     /**

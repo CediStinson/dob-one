@@ -35,4 +35,6 @@ spl_autoload_register(static function ($class) {
     }
 });
 
+register_activation_hook(__FILE__, [\Klarbild\Log\Log::class, 'install']);
+
 \Klarbild\Plugin::init();

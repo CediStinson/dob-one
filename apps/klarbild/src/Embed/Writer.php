@@ -29,7 +29,7 @@ final class Writer
     public static function onGenerateMetadata($metadata, $id)
     {
         if (is_array($metadata)) {
-            self::writeAttachment((int) $id, $metadata);
+            self::announce((int) $id, self::writeAttachment((int) $id, $metadata));
         }
         return $metadata;
     }
@@ -39,7 +39,19 @@ final class Writer
     {
         $metadata = wp_get_attachment_metadata((int) $id);
         if (is_array($metadata)) {
-            self::writeAttachment((int) $id, $metadata);
+            self::announce((int) $id, self::writeAttachment((int) $id, $metadata));
+        }
+    }
+
+    /**
+     * For the log: how many image files carry the note now.
+     *
+     * @param array{written: int, skipped: int} $done
+     */
+    private static function announce(int $id, array $done): void
+    {
+        if ($done['written'] > 0 || $done['skipped'] > 0) {
+            do_action('klarbild_iptc_written', $id, $done['written'], $done['skipped']);
         }
     }
 
