@@ -53,6 +53,7 @@ final class SettingsPage
         );
         add_settings_field('overlay', __('Label on image', 'klarbild'), [$this, 'fieldOverlay'], self::SLUG, 'klarbild_label');
         add_settings_field('overlay_position', __('Position', 'klarbild'), [$this, 'fieldPosition'], self::SLUG, 'klarbild_label');
+        add_settings_field('overlay_color', __('Colour', 'klarbild'), [$this, 'fieldColor'], self::SLUG, 'klarbild_label');
         add_settings_field('alt_suffix', __('Alt text', 'klarbild'), [$this, 'fieldAltSuffix'], self::SLUG, 'klarbild_label');
 
         add_settings_section(
@@ -72,7 +73,7 @@ final class SettingsPage
         echo '<div class="wrap">';
         echo '<h1>' . esc_html__('Klarbild', 'klarbild') . '</h1>';
         echo '<div class="notice notice-info inline"><p>'
-            . esc_html__('Early version: AI detection on upload and the metadata note are active. The visible label follows in the next version.', 'klarbild')
+            . esc_html__('Early version: detection on upload, visible label, alt text note and metadata note are active. The log follows in the next version.', 'klarbild')
             . '</p></div>';
         echo '<form action="' . esc_url(admin_url('options.php')) . '" method="post">';
         settings_fields(self::GROUP);
@@ -88,6 +89,9 @@ final class SettingsPage
     public function renderLabelIntro(): void
     {
         echo '<p>' . esc_html__('Images marked as AI get a small label in a corner. The original file stays unchanged.', 'klarbild') . '</p>';
+        echo '<p class="description">'
+            . esc_html__('Works for images in posts and pages, galleries, cover blocks and featured images. Images that a theme or page builder shows as a CSS background are not labeled.', 'klarbild')
+            . '</p>';
     }
 
     public function fieldOverlay(): void
@@ -113,14 +117,45 @@ final class SettingsPage
         echo '</select>';
     }
 
+    public function fieldColor(): void
+    {
+        $settings = Settings::get();
+        $labels = [
+            'black' => __('Black', 'klarbild'),
+            'white' => __('White', 'klarbild'),
+            'black-50' => __('Black 50 %', 'klarbild'),
+            'white-50' => __('White 50 %', 'klarbild'),
+        ];
+        echo '<select id="klarbild-overlay-color" name="' . esc_attr(Settings::OPTION . '[overlay_color]') . '">';
+        foreach (Settings::COLORS as $color) {
+            echo '<option value="' . esc_attr($color) . '"' . selected($settings['overlay_color'], $color, false) . '>'
+                . esc_html($labels[$color])
+                . '</option>';
+        }
+        echo '</select>';
+        echo '<p class="description">'
+            . esc_html__('The label must stay clearly visible. Use the 50 % variants only on calm image areas.', 'klarbild')
+            . '</p>';
+    }
+
     public function fieldAltSuffix(): void
     {
         $settings = Settings::get();
         $this->checkbox('alt_suffix', __('Append a note to the alt text', 'klarbild'));
-        echo '<br><label for="klarbild-alt-suffix-text">' . esc_html__('Note', 'klarbild') . '</label> ';
-        echo '<input type="text" class="regular-text" id="klarbild-alt-suffix-text"'
-            . ' name="' . esc_attr(Settings::OPTION . '[alt_suffix_text]') . '"'
-            . ' value="' . esc_attr($settings['alt_suffix_text']) . '"'
+        $this->textField('alt_suffix_text', __('AI-generated', 'klarbild'), $settings['alt_suffix_text']);
+        $this->textField('alt_suffix_text_partial', __('Partly AI', 'klarbild'), $settings['alt_suffix_text_partial']);
+        echo '<p class="description">'
+            . esc_html__('Example: "Team at the lake (KI-generiert)". Images with an empty alt text count as decorative and stay unchanged.', 'klarbild')
+            . '</p>';
+    }
+
+    private function textField(string $key, string $label, string $value): void
+    {
+        $id = 'klarbild-' . str_replace('_', '-', $key);
+        echo '<br><label for="' . esc_attr($id) . '">' . esc_html($label) . '</label> ';
+        echo '<input type="text" class="regular-text" id="' . esc_attr($id) . '"'
+            . ' name="' . esc_attr(Settings::OPTION . '[' . $key . ']') . '"'
+            . ' value="' . esc_attr($value) . '"'
             . ' maxlength="' . esc_attr((string) Settings::MAX_ALT_SUFFIX) . '">';
     }
 

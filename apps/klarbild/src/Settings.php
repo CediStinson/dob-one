@@ -17,10 +17,13 @@ final class Settings
 
     public const POSITIONS = ['top-left', 'top-right', 'bottom-left', 'bottom-right'];
 
+    /** Label colours from docs/04-label-spec.md. */
+    public const COLORS = ['black', 'white', 'black-50', 'white-50'];
+
     public const MAX_ALT_SUFFIX = 60;
 
     /**
-     * @return array{overlay: bool, overlay_position: string, alt_suffix: bool, alt_suffix_text: string, write_iptc: bool}
+     * @return array{overlay: bool, overlay_position: string, overlay_color: string, alt_suffix: bool, alt_suffix_text: string, alt_suffix_text_partial: string, write_iptc: bool}
      */
     public static function defaults(): array
     {
@@ -28,9 +31,11 @@ final class Settings
             // Visible "KI" label as HTML overlay (T23).
             'overlay' => true,
             'overlay_position' => 'bottom-right',
+            'overlay_color' => 'black',
             // Append a note to the alt text (T23), off by default.
             'alt_suffix' => false,
             'alt_suffix_text' => 'KI-generiert',
+            'alt_suffix_text_partial' => 'Mit KI bearbeitet',
             // Write IPTC DigitalSourceType into every image size (T22).
             'write_iptc' => true,
         ];
@@ -41,7 +46,7 @@ final class Settings
      * Checkboxes that are missing in the form count as "off".
      *
      * @param mixed $input
-     * @return array{overlay: bool, overlay_position: string, alt_suffix: bool, alt_suffix_text: string, write_iptc: bool}
+     * @return array{overlay: bool, overlay_position: string, overlay_color: string, alt_suffix: bool, alt_suffix_text: string, alt_suffix_text_partial: string, write_iptc: bool}
      */
     public static function sanitize($input): array
     {
@@ -57,18 +62,20 @@ final class Settings
             $position = $defaults['overlay_position'];
         }
 
-        $text = isset($input['alt_suffix_text']) && is_string($input['alt_suffix_text'])
-            ? self::cleanText($input['alt_suffix_text'])
+        $color = isset($input['overlay_color']) && is_string($input['overlay_color'])
+            ? $input['overlay_color']
             : '';
-        if ($text === '') {
-            $text = $defaults['alt_suffix_text'];
+        if (!in_array($color, self::COLORS, true)) {
+            $color = $defaults['overlay_color'];
         }
 
         return [
             'overlay' => self::flag($input, 'overlay'),
             'overlay_position' => $position,
+            'overlay_color' => $color,
             'alt_suffix' => self::flag($input, 'alt_suffix'),
-            'alt_suffix_text' => $text,
+            'alt_suffix_text' => self::text($input, 'alt_suffix_text', $defaults['alt_suffix_text']),
+            'alt_suffix_text_partial' => self::text($input, 'alt_suffix_text_partial', $defaults['alt_suffix_text_partial']),
             'write_iptc' => self::flag($input, 'write_iptc'),
         ];
     }
@@ -76,7 +83,7 @@ final class Settings
     /**
      * Stored options merged over the defaults.
      *
-     * @return array{overlay: bool, overlay_position: string, alt_suffix: bool, alt_suffix_text: string, write_iptc: bool}
+     * @return array{overlay: bool, overlay_position: string, overlay_color: string, alt_suffix: bool, alt_suffix_text: string, alt_suffix_text_partial: string, write_iptc: bool}
      */
     public static function get(): array
     {
@@ -98,6 +105,15 @@ final class Settings
         }
         $value = $input[$key];
         return $value === true || $value === 1 || $value === '1' || $value === 'on';
+    }
+
+    /**
+     * @param array<mixed> $input
+     */
+    private static function text(array $input, string $key, string $default): string
+    {
+        $text = isset($input[$key]) && is_string($input[$key]) ? self::cleanText($input[$key]) : '';
+        return $text === '' ? $default : $text;
     }
 
     private static function cleanText(string $text): string

@@ -12,7 +12,7 @@ Label AI-generated images in your media library and keep their provenance metada
 
 == Description ==
 
-Early skeleton (0.1.0). Detection, visible label, metadata and log follow in the next versions.
+Early version (0.1.0): detection on upload, media library status, visible "KI" label, alt text note and IPTC note in every image size. The log follows in the next version.
 The full readme is written before submission to wordpress.org.
 
 Klarbild does not send any data. It does not provide legal advice.
@@ -21,3 +21,6 @@ Klarbild does not send any data. It does not provide legal advice.
 
 = 0.1.0 =
 * Plugin skeleton with settings page.
+* Detection on upload, media library column, filter and bulk actions.
+* IPTC note (XMP) in every generated image size.
+* Visible "KI" label as HTML overlay (content images, featured images, galleries, cover block) and optional alt text note.

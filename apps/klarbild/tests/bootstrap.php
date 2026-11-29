@@ -25,6 +25,11 @@ function klarbild_wp_reset(): void
     $GLOBALS['klarbild_wp']['can'] = true;
     $GLOBALS['klarbild_wp']['posts'] = [];
     $GLOBALS['klarbild_wp']['done'] = [];
+    $GLOBALS['klarbild_wp']['is_admin'] = true;
+    $GLOBALS['klarbild_wp']['is_feed'] = false;
+    $GLOBALS['klarbild_wp']['styles'] = [];
+    $GLOBALS['klarbild_wp']['thumbnail'] = 0;
+    $GLOBALS['klarbild_wp']['filter_values'] = [];
     $GLOBALS['pagenow'] = 'upload.php';
     $_GET = [];
 }
@@ -224,6 +229,36 @@ function do_settings_sections($page)
 function submit_button()
 {
     echo '<button type="submit">Save</button>';
+}
+
+function is_feed()
+{
+    return $GLOBALS['klarbild_wp']['is_feed'] ?? false;
+}
+
+/** Runs no registered filters; tests can force a value per hook via filter_values. */
+function apply_filters($hook, $value, ...$args)
+{
+    if (array_key_exists($hook, $GLOBALS['klarbild_wp']['filter_values'] ?? [])) {
+        $forced = $GLOBALS['klarbild_wp']['filter_values'][$hook];
+        return is_callable($forced) ? $forced($value, ...$args) : $forced;
+    }
+    return $value;
+}
+
+function wp_enqueue_style($handle, $src = '', $deps = [], $ver = false)
+{
+    $GLOBALS['klarbild_wp']['styles'][$handle] = $src;
+}
+
+function plugins_url($path = '', $plugin = '')
+{
+    return 'https://example.test/wp-content/plugins/klarbild/' . ltrim($path, '/');
+}
+
+function get_post_thumbnail_id($post = null)
+{
+    return $GLOBALS['klarbild_wp']['thumbnail'] ?? 0;
 }
 
 require dirname(__DIR__) . '/klarbild.php';

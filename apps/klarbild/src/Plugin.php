@@ -10,6 +10,7 @@ namespace Klarbild;
 use Klarbild\Admin\MediaLibrary;
 use Klarbild\Admin\SettingsPage;
 use Klarbild\Embed\Writer;
+use Klarbild\Front\Overlay;
 use Klarbild\Media\Status;
 
 if (!defined('ABSPATH')) {
@@ -34,6 +35,8 @@ final class Plugin
         // Then write the AI note into every generated size (late, after core and most image plugins).
         add_filter('wp_generate_attachment_metadata', [Writer::class, 'onGenerateMetadata'], 99, 2);
         add_action('klarbild_status_changed', [Writer::class, 'onStatusChanged']);
+        // Visible label and alt text note on the website. Each callback skips the admin itself.
+        Overlay::register();
 
         if (is_admin()) {
             (new SettingsPage())->register();

@@ -87,13 +87,19 @@ final class PluginTest extends TestCase
         $page->registerSettings();
         // Simulates a row written around the sanitizer; output must still be escaped.
         // strip_tags removes tags, but an attribute break-out survives it and must be escaped.
-        $GLOBALS['klarbild_wp']['options'][Settings::OPTION] = ['alt_suffix_text' => '" autofocus onfocus="alert(1)'];
+        $GLOBALS['klarbild_wp']['options'][Settings::OPTION] = [
+            'alt_suffix_text' => '" autofocus onfocus="alert(1)',
+            'alt_suffix_text_partial' => '" autofocus onfocus="alert(1)',
+        ];
         ob_start();
         $page->render();
         $html = (string) ob_get_clean();
         $this->assertStringContainsString('<form', $html);
         $this->assertStringContainsString('name="klarbild_settings[overlay]"', $html);
-        $this->assertStringContainsString('value="&quot; autofocus onfocus=&quot;alert(1)"', $html);
+        $this->assertStringContainsString('name="klarbild_settings[overlay_color]"', $html);
+        $this->assertStringContainsString('<option value="black-50">', $html);
+        $this->assertStringContainsString('name="klarbild_settings[alt_suffix_text_partial]"', $html);
+        $this->assertSame(2, substr_count($html, 'value="&quot; autofocus onfocus=&quot;alert(1)"'));
         $this->assertStringNotContainsString('onfocus="alert', $html);
     }
 

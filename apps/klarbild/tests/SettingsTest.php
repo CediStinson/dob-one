@@ -18,6 +18,31 @@ final class SettingsTest extends TestCase
         $this->assertFalse($d['alt_suffix']);
         $this->assertSame('KI-generiert', $d['alt_suffix_text']);
         $this->assertTrue($d['write_iptc']);
+        $this->assertSame('black', $d['overlay_color']);
+        $this->assertSame('Mit KI bearbeitet', $d['alt_suffix_text_partial']);
+    }
+
+    public function testColorWhitelist(): void
+    {
+        foreach (Settings::COLORS as $c) {
+            $this->assertSame($c, Settings::sanitize(['overlay_color' => $c])['overlay_color']);
+        }
+        $this->assertSame('black', Settings::sanitize(['overlay_color' => 'red'])['overlay_color']);
+        $this->assertSame('black', Settings::sanitize(['overlay_color' => ['white']])['overlay_color']);
+    }
+
+    public function testPartialTextIsCleanedAndFallsBack(): void
+    {
+        $this->assertSame('Teilweise KI', Settings::sanitize(['alt_suffix_text_partial' => '<i>Teilweise</i> KI'])['alt_suffix_text_partial']);
+        $this->assertSame('Mit KI bearbeitet', Settings::sanitize(['alt_suffix_text_partial' => '  '])['alt_suffix_text_partial']);
+    }
+
+    public function testOldStoredRowGetsNewDefaults(): void
+    {
+        $GLOBALS['klarbild_wp']['options'][Settings::OPTION] = ['overlay' => true, 'overlay_position' => 'top-left'];
+        $s = Settings::get();
+        $this->assertSame('black', $s['overlay_color']);
+        $this->assertSame('top-left', $s['overlay_position']);
     }
 
     public function testNonArrayInputGivesDefaults(): void

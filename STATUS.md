@@ -18,6 +18,7 @@ Referenz: bestehender Generator auf dobsonstudio.com/ki-label-generator (Browser
 
 ## Aktueller Stand
 
+- 2026-11-29: T23 Klarbild-Label "KI" als HTML-Overlay (Inhalt, Beitragsbilder, Galerie, Cover) + Alt-Text-Zusatz, Farbe/Ecke einstellbar. 197 TS-Tests + 79 PHP-Tests, Darstellung in Chromium geprüft. Nächstes Ticket: T24 (Log, CSV, Readme, ZIP).
 - 2026-11-28: T20 bis T22 Klarbild: Grundgerüst mit Einstellungen und CI (PHP 7.4/8.3), Erkennung beim Upload (PHP urteilt nachweislich wie TS), Mediathek-Spalte/Filter/Sammelaktionen, KI-Hinweis (IPTC) in alle Bildgrößen. 197 TS-Tests + 52 PHP-Tests. Noch nicht gegen echtes WordPress getestet. Nächstes Ticket: T23 (HTML-Overlay).
 - 2026-11-27: T19 nachgeschärft: ausfallsicher ohne DB/Passwort (Hinweisseite statt Fehler), Ende-zu-Ende mit echtem Browser geprüft, Anleitung B6 Schritt für Schritt. 195 Tests. Wartet auf B6 (Benjamin). Nächstes Ticket: T20.
 - 2026-11-27: T18 Konzept Klarbild-Plugin (`docs/05-plugin.md`), Tickets T20 bis T24 angelegt. Nächstes Ticket: T20 (Plugin-Grundgerüst).

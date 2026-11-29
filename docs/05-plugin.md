@@ -108,6 +108,15 @@ Zahlungsbereitschaft testen, bevor Pro gebaut wird: Im Plugin (Einstellungsseite
 - Geprüft: Roundtrip auf allen Fixtures, mit GD erzeugte JPEG/PNG/WebP (verlustbehaftet, verlustfrei, mit Alpha) bleiben dekodierbar, Pillow liest XMP und Bild.
 - Offen: Status zurück auf "kein KI-Bild" entfernt den Hinweis nicht wieder aus den Größen. Optimierer, die nach Priorität 99 oder per Cron laufen (Smush, ShortPixel, EWWW, Imagify), sind nicht getestet.
 
+## Stand Overlay + Alt-Text (T23, 29.11.2026)
+
+- `src/Front/Overlay.php` + `assets/klarbild.css`: sichtbares Label "KI" (Variante "Kurz" aus `docs/04-label-spec.md`, 32 px, ab 900 px Fensterbreite 36 px, 8 px Randabstand) für Status `ai` und `ai_partial`. "unclear" bekommt kein Label, das entscheidet ein Mensch. Label ist echtes HTML mit `role="img"` und `aria-label` ("AI-generated image" / "Image edited with AI"), `pointer-events: none`, damit Links im Bild klickbar bleiben.
+- Wo: Bilder im Inhalt (`wp_content_img_tag`, Classic Editor, Bild- und Galerie-Block), Bilder aus `wp_get_attachment_image` (Beitragsbilder, Galerie-Shortcode, die meisten Themes), Cover-Block (`render_block_core/cover`, Label im Block, auch mit Beitragsbild). Das `<img>` wird in ein `<span class="klarbild">` gelegt, markiert mit `data-klarbild`, damit nichts doppelt kommt. Bilder mit `width:100%` (Seitenverhältnis im Bild-Block) bekommen einen Block-Wrapper.
+- Einstellungen: an/aus, Ecke, Farbe (Schwarz, Weiß, 50 %-Varianten mit Hinweis auf Erkennbarkeit). Alt-Text-Zusatz (aus per Standard): "Team am See (KI-generiert)", eigener Text für teilweise KI ("Mit KI bearbeitet"). Leerer Alt-Text (dekorativ) bleibt leer, nichts doppelt.
+- Kein Label im Admin, in Feeds (dort nur Alt-Text-Zusatz), bei Icons und Bildern unter 96 px. Filter für Themes: `klarbild_show_label` (pro Bild und Ort: `content`, `attachment`, `cover`), `klarbild_label_text`.
+- Geprüft: 27 neue PHP-Tests (u. a. Escaping, keine Doppelung, Cover), Darstellung in Chromium mit vom PHP erzeugtem Markup (Bild-Block mit Link, volle Breite, schmale Spalte, Cover, alle Ecken und Farben).
+- Offen: Test gegen echtes WordPress mit verbreiteten Themes (Twenty Twenty-Five, Astra, GeneratePress) und Page-Buildern (Elementor, Divi). CSS-Hintergründe werden nicht erfasst (im Einstellungstext genannt). Themes mit Selektoren wie `figure > img` können durch den Wrapper anders aussehen.
+
 ## Vorschlag Tickets
 
 1. **T20** Klarbild-Grundgerüst in `apps/klarbild/` (Plugin-Header, Einstellungsseite, CI-Job PHP-Lint + PHPUnit), ohne Funktion.
