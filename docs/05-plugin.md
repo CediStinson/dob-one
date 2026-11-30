@@ -124,6 +124,15 @@ Zahlungsbereitschaft testen, bevor Pro gebaut wird: Im Plugin (Einstellungsseite
 - Uninstall behält die Tabelle (Nachweis), löscht nur Optionen. Datenschutz-Hinweis fürs Readme: Log enthält Login-Namen der Redakteure.
 - Tests: 19 PHP-Tests, `$wpdb` in den Tests auf SQLite (PDO), Schema wird dafür übersetzt.
 
+## Stand Readme, Übersetzung, ZIP (T24b, 30.11.2026)
+
+- `readme.txt` auf Englisch im wordpress.org-Format: Beschreibung, "Was Klarbild nicht tut", Installation, FAQ, Abschnitt Privacy (Log speichert Login-Namen, Tabelle bleibt nach Löschung), Changelog. Kein Rechtsberatungs-Versprechen. Screenshots fehlen bewusst (kommen mit B8).
+- Übersetzung: `languages/klarbild.pot` (73 Strings inkl. Plugin-Beschreibung), `klarbild-de_DE.po` (du, wie der WordPress-Kern) und `klarbild-de_DE_formal.po` (Sie). MO-Dateien entstehen beim ZIP-Bau, liegen nicht im Repo. Sobald das Plugin auf wordpress.org ist, kommen Sprachpakete über translate.wordpress.org; die mitgelieferten Dateien sind der Fallback.
+- Werkzeuge in `apps/klarbild/build/` (nicht im ZIP), reines PHP, weil die Session weder gettext noch WP-CLI hat: `pnpm i18n:klarbild` schreibt die POT (bricht ab bei falscher Text-Domain, Variablen statt Text, Platzhalter ohne `translators:`-Kommentar), `pnpm zip:klarbild` baut `apps/klarbild/dist/klarbild-<version>.zip` (Ordner `klarbild/`, ohne Tests/Build, reproduzierbar, bricht ab bei abweichenden Versionen oder veralteter POT).
+- CI baut das ZIP bei jedem Push und hängt es als Artifact `klarbild-plugin-zip` an (GitHub > Actions > letzter CI-Lauf > Artifacts, 30 Tage). Das ist die Quelle für B8.
+- Tests (`tests/BuildTest.php`, 7): POT aktuell, Extraktor findet Fehler, PO-Parser, Übersetzungen vollständig mit gleichen Platzhaltern und ohne Gedankenstriche, du/Sie getrennt, MO-Format (Gegenprobe mit Python `gettext`), Readme-Regeln (Versionen gleich, max. 5 Tags, Kurzbeschreibung max. 150 Zeichen), ZIP-Inhalt (Gegenprobe mit `ZipArchive` und `unzip -t`).
+- Vor Einreichung (B7) prüfen: "Tested up to" auf die aktuelle WordPress-Version setzen, sobald B8 gelaufen ist; `Contributors` muss der wordpress.org-Benutzername sein; Plugin Check (offizielles Plugin) über das ZIP laufen lassen.
+
 ## Vorschlag Tickets
 
 1. **T20** Klarbild-Grundgerüst in `apps/klarbild/` (Plugin-Header, Einstellungsseite, CI-Job PHP-Lint + PHPUnit), ohne Funktion.

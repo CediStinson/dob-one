@@ -40,3 +40,13 @@ jobs:
         run: phpunit
       - name: Lokaler Runner (gleiche Tests ohne PHPUnit)
         run: php apps/klarbild/tests/run-local.php
+      - name: Plugin-ZIP bauen
+        if: matrix.php == '8.3'
+        run: php apps/klarbild/build/build-zip.php
+      - name: Plugin-ZIP als Download (Actions > Lauf > Artifacts)
+        if: matrix.php == '8.3'
+        uses: actions/upload-artifact@v4
+        with:
+          name: klarbild-plugin-zip
+          path: apps/klarbild/dist/*.zip
+          retention-days: 30

@@ -14,7 +14,9 @@
     "format:check": "prettier --check .",
     "dev": "pnpm --filter @dob-one/web build && wrangler dev",
     "deploy": "wrangler deploy",
-    "test:klarbild": "php apps/klarbild/tests/run-local.php"
+    "test:klarbild": "php apps/klarbild/tests/run-local.php",
+    "i18n:klarbild": "php apps/klarbild/build/make-pot.php",
+    "zip:klarbild": "php apps/klarbild/build/build-zip.php"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261125.1",

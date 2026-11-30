@@ -73,7 +73,7 @@ final class SettingsPage
         echo '<div class="wrap">';
         echo '<h1>' . esc_html__('Klarbild', 'klarbild') . '</h1>';
         echo '<div class="notice notice-info inline"><p>'
-            . esc_html__('Early version: detection on upload, visible label, alt text note and metadata note are active. The log follows in the next version.', 'klarbild')
+            . esc_html__('Klarbild works on your server only and sends no data. The log of all changes is under Media > Klarbild log.', 'klarbild')
             . '</p></div>';
         echo '<form action="' . esc_url(admin_url('options.php')) . '" method="post">';
         settings_fields(self::GROUP);

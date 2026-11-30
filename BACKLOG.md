@@ -8,9 +8,8 @@ Regeln: Jede Session nimmt das oberste offene Ticket ohne 🧑 (🧑 = braucht B
 
 Website-Check ist geparkt: listet Logos, Teamfotos usw., erkennt eingebrannte Labels nicht, der Nutzer muss alles selbst beurteilen. Kein echter Nutzen. Wert liegt dort, wo das Bild entsteht und gekennzeichnet wird.
 
-- [ ] **T24b** Readme für wordpress.org (Englisch, FAQ, Datenschutz-Abschnitt: Log enthält Login-Namen), deutsche Übersetzung (`languages/`), Build-Skript für Plugin-ZIP (ohne Tests). Screenshots erst mit echtem WordPress (siehe B8).
-- [ ] 🧑 **B8** Klarbild einmal in echtem WordPress ausprobieren (Testseite oder Local/wp-env): Plugin-ZIP installieren, KI-Bild hochladen, Label im Beitrag ansehen, Log + CSV prüfen, Screenshots machen. Claude kann hier kein WordPress starten (Download von wordpress.org gesperrt, Start von heruntergeladenem WordPress in der Session nicht erlaubt).
-- [ ] 🧑 **B7** (nach T24) wordpress.org-Konto anlegen, Slug `klarbild` prüfen (Claude kommt nicht an wordpress.org), Plugin einreichen.
+- [ ] 🧑 **B8** Klarbild einmal in echtem WordPress ausprobieren (Testseite oder Local/wp-env): Plugin-ZIP holen (GitHub > Actions > letzter CI-Lauf auf main > Artifacts > `klarbild-plugin-zip`, entpacken ergibt `klarbild-0.1.0.zip`) und installieren, Sprache Deutsch prüfen, KI-Bild hochladen, Label im Beitrag ansehen, Log + CSV prüfen, Screenshots machen. Claude kann hier kein WordPress starten (Download von wordpress.org gesperrt, Start von heruntergeladenem WordPress in der Session nicht erlaubt).
+- [ ] 🧑 **B7** (nach B8) wordpress.org-Konto anlegen, Slug `klarbild` prüfen (Claude kommt nicht an wordpress.org), Plugin einreichen.
 
 ### Sprint 1: Fundament + erstes Free Tool
 
@@ -39,6 +38,8 @@ Website-Check ist geparkt: listet Logos, Teamfotos usw., erkennt eingebrannte La
 - [ ] (geparkt) **T16** (später) Eingebrannte Labels erkennen: OCR nur auf die 4 Bildecken, im Browser, selbst gehostet. Erst prüfen, ob Aufwand/Größe vertretbar ist.
 
 ## Erledigt
+
+- [x] 2026-11-30 T24b Klarbild bereit zum Einreichen (bis auf Screenshots): `readme.txt` Englisch im wordpress.org-Format mit FAQ und Privacy-Abschnitt (Log speichert Login-Namen), Übersetzung Deutsch du (`de_DE`) und Sie (`de_DE_formal`), POT mit 73 Strings. Eigene PHP-Werkzeuge (kein gettext in der Session): `pnpm i18n:klarbild` (POT, prüft Text-Domain und translators-Kommentare), `pnpm zip:klarbild` (reproduzierbares ZIP ohne Tests, MO kompiliert). CI hängt das ZIP als Artifact an. 7 neue PHP-Tests (105 gesamt), Gegenprobe mit Python gettext, ZipArchive, unzip.
 
 - [x] 2026-11-29 T24a Klarbild-Log: Tabelle `wp_klarbild_log` (jede Status-Änderung und jedes IPTC-Schreiben mit Zeit, Datei, alt/neu, Quelle, Benutzer), Medien > Klarbild log mit Filter und Seiten, CSV-Export (Nonce, nur Admins, BOM, Semikolon, Schutz gegen Formeln, große Logs in Etappen). Tabelle bleibt bei Deinstallation. 19 neue PHP-Tests (98 gesamt), CI mit pdo_sqlite.
 
