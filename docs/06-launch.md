@@ -13,7 +13,7 @@ Ziel der Testphase (bis 25.12.2026): Tools auf eigener Domain, bei Google einger
 
 1. 🧑 **B2** Domain kaufen (kenntlich.eu, Fallback kenntlich.app).
 2. 🧑 Domain im Cloudflare-Dashboard mit dem Worker verbinden: Workers & Pages > `dob-one` > Settings > Domains & Routes > Add > Custom domain > `kenntlich.eu` (und `www.kenntlich.eu` als Weiterleitung, falls gewünscht). Kostenlos.
-3. Claude: `SITE_ORIGIN = "https://kenntlich.eu"` in `apps/web/src/site.ts` eintragen, Impressum/Datenschutz/Kontakt auf die Domain prüfen, deployen.
+3. Claude: `SITE_ORIGIN = "https://kenntlich.eu"` in `apps/web/src/site.ts` eintragen, Impressum/Datenschutz/Kontakt auf die Domain prüfen, `Plugin URI: https://kenntlich.eu/klarbild/` in `apps/klarbild/klarbild.php` ergänzen, deployen.
 4. 🧑 **B4** Impressum und Datenschutz freigeben.
 5. Claude: `PRELAUNCH = false` setzen (der Test verhindert das ohne `SITE_ORIGIN`), deployen. Ab jetzt indexierbar.
 6. 🧑 **B9** Google Search Console (kostenlos, 10 Min.):

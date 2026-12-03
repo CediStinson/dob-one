@@ -1,0 +1,287 @@
+---
+import Base from "../../layouts/Base.astro";
+
+const features = [
+  {
+    title: "Erkennt KI-Bilder beim Upload",
+    text: "Klarbild liest die Herkunftsdaten jedes neuen Bildes (C2PA, IPTC, Generator-Angaben in XMP, EXIF und PNG). Hinweise von DALL-E, Midjourney, Firefly, Stable Diffusion und weiteren Werkzeugen werden erkannt.",
+  },
+  {
+    title: "KI-Status in der Mediathek",
+    text: "Eine eigene Spalte zeigt, welches Bild KI-generiert, teilweise KI oder unklar ist. Filtern, einzeln ändern oder per Sammelaktion. Ihre Entscheidung hat immer Vorrang.",
+  },
+  {
+    title: "Sichtbares Label „KI“",
+    text: "Als KI markierte Bilder bekommen auf der Website ein kleines Label in der Ecke: im Inhalt, in Galerien, Cover-Blöcken und Beitragsbildern. Das Label ist HTML, die Bilddatei bleibt unverändert.",
+  },
+  {
+    title: "KI-Hinweis bleibt in der Datei",
+    text: "WordPress und viele Optimierer entfernen Metadaten beim Verkleinern. Klarbild schreibt den IPTC-Hinweis in jede erzeugte Bildgröße neu. Das Original wird nie verändert.",
+  },
+  {
+    title: "Alt-Text-Zusatz",
+    text: "Auf Wunsch hängt Klarbild einen kurzen Hinweis wie „(KI-generiert)“ an den Alt-Text an, damit auch Screenreader die Kennzeichnung vorlesen.",
+  },
+  {
+    title: "Protokoll mit CSV-Export",
+    text: "Jede Änderung am KI-Status und jeder geschriebene IPTC-Hinweis wird mit Datum, Datei und Benutzer festgehalten. Export als CSV, öffnet direkt in Excel.",
+  },
+];
+
+const facts = [
+  "Kostenlos, Open Source (GPL)",
+  "Sendet keine Daten, alles läuft in Ihrem WordPress",
+  "Deutsch (Sie und du) und Englisch",
+  "WordPress 6.2+, PHP 7.4+",
+];
+
+const limits = [
+  "Viele KI-Bilder enthalten keine Herkunftsdaten mehr (Screenshots, Messenger, Bildbearbeitung). Solche Bilder markieren Sie in der Mediathek selbst.",
+  "Labels, die schon ins Bild eingebrannt sind, erkennt Klarbild nicht.",
+  "Bilder, die ein Theme oder Page-Builder als CSS-Hintergrund zeigt, bekommen kein Label.",
+];
+
+const contact = "mailto:info@dobsonstudio.com?subject=Klarbild";
+---
+
+<Base
+  title="Klarbild: KI-Bilder in WordPress kennzeichnen. kenntlich"
+  description="Kostenloses WordPress-Plugin: erkennt KI-Bilder beim Upload, zeigt ein sichtbares KI-Label und erhält den IPTC-Hinweis in allen Bildgrößen. Sendet keine Daten."
+>
+  <main>
+    <section class="wrap hero">
+      <div>
+        <p class="eyebrow">WordPress-Plugin</p>
+        <h1>Klarbild. <span>KI-Bilder kennzeichnen, wo sie hochgeladen werden.</span></h1>
+        <p class="lead">
+          Klarbild erkennt KI-Bilder in Ihrer Mediathek, zeigt auf der Website ein sichtbares Label und
+          sorgt dafür, dass der maschinenlesbare KI-Hinweis in jeder Bildgröße erhalten bleibt.
+        </p>
+        <p class="status">
+          <span class="badge">Bald verfügbar</span>
+          Klarbild wird gerade für das offizielle WordPress-Plugin-Verzeichnis vorbereitet.
+        </p>
+        <div class="cta">
+          <a href={contact} class="btn">Früh testen: Mail an uns</a>
+          <a href="/tools/ki-label-generator/" class="btn ghost">Ohne WordPress: Label-Generator</a>
+        </div>
+      </div>
+      <figure class="demo" aria-label="Beispiel: Bild mit Klarbild-Label">
+        <div class="demo-img">
+          <span class="demo-label" role="img" aria-label="KI-generiert">KI</span>
+        </div>
+        <figcaption>So sieht das Label aus. Ecke und Farbe sind einstellbar.</figcaption>
+      </figure>
+    </section>
+
+    <section class="wrap block">
+      <ul class="facts" aria-label="Eckdaten">
+        {
+          facts.map((t) => (
+            <li>
+              <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+                <path d="M5 10.5l3.2 3.2L15 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              {t}
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section class="wrap block">
+      <h2>Was Klarbild macht</h2>
+      <div class="grid three">
+        {
+          features.map((f) => (
+            <article class="card">
+              <h3>{f.title}</h3>
+              <p class="muted">{f.text}</p>
+            </article>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="wrap block">
+      <div class="grid two">
+        <article class="card plain">
+          <h3>Was Klarbild nicht macht</h3>
+          <ul class="muted limits">
+            {limits.map((l) => <li>{l}</li>)}
+          </ul>
+        </article>
+        <article class="card plain">
+          <h3>Für Agenturen</h3>
+          <p class="muted">
+            Sie betreuen mehrere WordPress-Seiten und brauchen einen Nachweis, was wann gekennzeichnet
+            wurde? Wir planen einen Agentur-Modus mit zentralem Protokoll. Erzählen Sie uns, was Sie
+            brauchen.
+          </p>
+          <p><a href={contact}>info@dobsonstudio.com</a></p>
+        </article>
+      </div>
+    </section>
+
+    <section class="wrap block">
+      <p class="note">
+        Klarbild hilft beim Kennzeichnen und wertet Metadaten aus. Die Ergebnisse sind Hinweise, kein
+        Beweis, und ersetzen keine Rechtsberatung.
+      </p>
+    </section>
+  </main>
+</Base>
+
+<style>
+  .hero {
+    padding-top: 72px;
+    display: grid;
+    grid-template-columns: 3fr 2fr;
+    gap: 48px;
+    align-items: center;
+  }
+  .eyebrow {
+    color: var(--accent);
+    font-weight: 600;
+    font-size: 14px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin: 0 0 12px;
+  }
+  .hero h1 {
+    font-size: clamp(34px, 5vw, 52px);
+    margin: 0 0 20px;
+  }
+  .hero h1 span {
+    color: var(--muted);
+  }
+  .lead {
+    font-size: 19px;
+    color: var(--muted);
+    margin: 0 0 20px;
+  }
+  .status {
+    color: var(--muted);
+    font-size: 15px;
+    margin: 0 0 28px;
+  }
+  .badge {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border-radius: 999px;
+    padding: 2px 10px;
+    margin-right: 8px;
+  }
+  .cta {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .demo {
+    margin: 0;
+  }
+  .demo-img {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    border-radius: 14px;
+    border: 1px solid var(--line);
+    background:
+      radial-gradient(circle at 70% 30%, #fde7c8 0 14%, transparent 15%),
+      linear-gradient(180deg, #cfe6ea 0%, #e9f3f2 55%, #9cc3b4 55%, #6f9f8c 100%);
+  }
+  /* Gleiche Maße wie das Plugin (apps/klarbild/assets/klarbild.css). */
+  .demo-label {
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 5px;
+    background: #000;
+    color: #fff;
+    font-weight: 700;
+    font-size: 14px;
+    line-height: 1;
+  }
+  .demo figcaption {
+    color: var(--faint);
+    font-size: 14px;
+    margin-top: 10px;
+  }
+  .block {
+    margin-top: 72px;
+  }
+  .block h2 {
+    font-size: 28px;
+    margin: 0 0 24px;
+  }
+  .facts {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 28px;
+    color: var(--muted);
+    font-size: 15px;
+  }
+  .facts li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .facts svg {
+    color: var(--accent);
+    flex: none;
+  }
+  .grid {
+    display: grid;
+    gap: 16px;
+  }
+  .grid.three {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .grid.two {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 24px;
+  }
+  .card h3 {
+    font-size: 18px;
+    margin: 0 0 8px;
+  }
+  .card p {
+    margin: 0;
+  }
+  .card.plain p + p {
+    margin-top: 12px;
+  }
+  .limits {
+    margin: 0;
+    padding-left: 18px;
+  }
+  .limits li + li {
+    margin-top: 8px;
+  }
+  @media (max-width: 800px) {
+    .hero,
+    .grid.three,
+    .grid.two {
+      grid-template-columns: 1fr;
+    }
+    .hero {
+      padding-top: 40px;
+      gap: 32px;
+    }
+  }
+</style>

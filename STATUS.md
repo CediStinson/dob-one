@@ -18,7 +18,7 @@ Referenz: bestehender Generator auf dobsonstudio.com/ki-label-generator (Browser
 
 ## Aktueller Stand
 
-- 2026-12-03: T25 Launch-Vorbereitung: robots.txt, Sitemap, Open Graph, canonical ab fester Domain, 404-Seite, Launch-Checkliste `docs/06-launch.md`. 205 TS-Tests. T10/T11 geparkt (hängen am geparkten Website-Check). Nächstes Ticket: T26 (Klarbild-Seite). Engpass für die Testphase bis 25.12.: B2 (Domain), B8 (WordPress-Test).
+- 2026-12-03: T25 + T26: robots.txt, Sitemap, Open Graph, canonical ab fester Domain, 404-Seite, Launch-Checkliste `docs/06-launch.md`; Klarbild-Seite `/klarbild/` ("Bald verfügbar", Kontakt für Tester/Agenturen). 205 TS-Tests. T10/T11 geparkt (hängen am geparkten Website-Check). Offene Tickets ohne 🧑: keine. Engpass für die Testphase bis 25.12.: B2 (Domain), B8 (WordPress-Test), dann B4, B7, B9.
 - 2026-11-30: T24b Klarbild-Readme (Englisch, FAQ, Datenschutz), Übersetzung Deutsch (du + Sie), ZIP-Build; CI liefert das ZIP als Artifact. 105 PHP-Tests. Offene Entwicklungs-Tickets ohne 🧑: nur T10/T11 (Sprint 3). Wichtigster Schritt jetzt: B8 (Benjamin testet in echtem WordPress), danach B7.
 - 2026-11-29: T24a Klarbild-Log mit CSV-Export. 98 PHP-Tests. Nächstes Ticket: T24b (Readme, Übersetzung, ZIP). Neu: B8 (Benjamin testet Klarbild einmal in echtem WordPress).
 - 2026-11-29: T23 Klarbild-Label "KI" als HTML-Overlay (Inhalt, Beitragsbilder, Galerie, Cover) + Alt-Text-Zusatz, Farbe/Ecke einstellbar. 197 TS-Tests + 79 PHP-Tests, Darstellung in Chromium geprüft. Nächstes Ticket: T24 (Log, CSV, Readme, ZIP).

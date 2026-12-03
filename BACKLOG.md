@@ -8,7 +8,6 @@ Regeln: Jede Session nimmt das oberste offene Ticket ohne 🧑 (🧑 = braucht B
 
 Website-Check ist geparkt: listet Logos, Teamfotos usw., erkennt eingebrannte Labels nicht, der Nutzer muss alles selbst beurteilen. Kein echter Nutzen. Wert liegt dort, wo das Bild entsteht und gekennzeichnet wird.
 
-- [ ] **T26** Klarbild-Seite `/klarbild/` auf der Website: was das Plugin macht (Erkennung beim Upload, Label, IPTC in allen Bildgrößen, Log), ehrlich "bald im WordPress-Verzeichnis", Kontakt für Agenturen. Wird `Plugin URI` im Plugin-Header und Ziel für Links aus dem Readme. In Sitemap aufnehmen.
 - [ ] 🧑 **B9** (nach B2) Google Search Console einrichten und Sitemap einreichen. Anleitung: `docs/06-launch.md` Schritt 6.
 - [ ] 🧑 **B8** Klarbild einmal in echtem WordPress ausprobieren (Testseite oder Local/wp-env): Plugin-ZIP holen (GitHub > Actions > letzter CI-Lauf auf main > Artifacts > `klarbild-plugin-zip`, entpacken ergibt `klarbild-0.1.0.zip`) und installieren, Sprache Deutsch prüfen, KI-Bild hochladen, Label im Beitrag ansehen, Log + CSV prüfen, Screenshots machen. Claude kann hier kein WordPress starten (Download von wordpress.org gesperrt, Start von heruntergeladenem WordPress in der Session nicht erlaubt).
 - [ ] 🧑 **B7** (nach B8) wordpress.org-Konto anlegen, Slug `klarbild` prüfen (Claude kommt nicht an wordpress.org), Plugin einreichen.
@@ -40,6 +39,8 @@ Website-Check ist geparkt: listet Logos, Teamfotos usw., erkennt eingebrannte La
 - [ ] (geparkt) **T16** (später) Eingebrannte Labels erkennen: OCR nur auf die 4 Bildecken, im Browser, selbst gehostet. Erst prüfen, ob Aufwand/Größe vertretbar ist.
 
 ## Erledigt
+
+- [x] 2026-12-03 T26 Klarbild-Seite `/klarbild/`: Funktionen, Eckdaten (kostenlos, GPL, sendet keine Daten, Deutsch/Englisch), ehrliche Grenzen, "Bald verfügbar" statt Download, Kontakt für frühe Tester und Agenturen, Label-Vorschau in Plugin-Maßen. In Sitemap, Footer und Startseite verlinkt. Desktop und Handy in Chromium geprüft. `Plugin URI` folgt mit der Domain (`docs/06-launch.md` Schritt 3).
 
 - [x] 2026-12-03 T25 Launch-Vorbereitung SEO: `/robots.txt` und `/sitemap.xml` aus dem Worker (Adresse aus der Anfrage, nach dem Start feste Domain), zentrale Schalter `apps/web/src/site.ts` (`PRELAUNCH`, `SITE_ORIGIN`, Seitenliste), Open-Graph-Tags, `canonical`/`og:url` automatisch ab fester Domain, eigene 404-Seite (`not_found_handling`). Test hält Sitemap und noindex-Seiten synchron und verhindert Start ohne Domain. Launch-Checkliste `docs/06-launch.md`. Geprüft in workerd und mit `wrangler deploy --dry-run`. 8 neue Tests. T10/T11 geparkt.
 
