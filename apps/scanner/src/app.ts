@@ -4,6 +4,7 @@ import { clientIp, RateLimiter } from "./net/rate-limit.ts";
 import type { FetchFn } from "./net/safe-fetch.ts";
 import { parseUserUrl } from "./net/url-guard.ts";
 import { crawl } from "./scan/crawl.ts";
+import { robotsTxt, siteOrigin, sitemapXml } from "./seo.ts";
 import { workersParser, type HtmlParser } from "./scan/extract.ts";
 import { checkBasicAuth } from "./stats/auth.ts";
 import { MAX_BODY, dayOf, isBot, parseEvent, parseHit, type CountRow } from "./stats/input.ts";
@@ -183,6 +184,18 @@ export function createApp(overrides: Partial<AppDeps> = {}) {
   };
   app.get("/stats", statsPage);
   app.get("/stats/", statsPage);
+
+  // T25: robots.txt und Sitemap brauchen absolute Adressen, die Domain steht aber noch nicht fest.
+  // Deshalb erzeugt sie der Worker aus der aufgerufenen Adresse (nach dem Start: SITE_ORIGIN).
+  app.get("/robots.txt", (c) => {
+    c.header("cache-control", "public, max-age=3600");
+    return c.text(robotsTxt(siteOrigin(c.req.url)));
+  });
+  app.get("/sitemap.xml", (c) => {
+    c.header("content-type", "application/xml; charset=utf-8");
+    c.header("cache-control", "public, max-age=3600");
+    return c.body(sitemapXml(siteOrigin(c.req.url)));
+  });
 
   // Alles andere: statische Assets (Astro-Build).
   app.all("*", async (c) => {

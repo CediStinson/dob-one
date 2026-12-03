@@ -125,6 +125,12 @@ Beide Routen liegen unter `/api/*`, weil nur dort der Worker vor den statischen 
 - Ausfallsicher: fehlt `DB` oder schlägt D1 fehl, antworten die Zähler weiter 204 (Fehler nur im Worker-Log). `/stats` zeigt dann eine Hinweisseite (503) statt Fehler 500: ohne Passwort öffentlich nur den Einrichtungsstand, ohne Datenbank erst nach Anmeldung.
 - Headless-Browser (auch Playwright) gelten als Bot und werden nicht gezählt. Ende-zu-Ende-Test daher mit normalem User-Agent.
 
+## SEO und Launch (T25, Stand 03.12.2026)
+
+- `apps/web/src/site.ts`: `PRELAUNCH` (ganze Seite noindex), `SITE_ORIGIN` (feste Domain, solange `null` kein canonical), `SITE_PAGES` (Sitemap). Neue indexierbare Seite = Eintrag dort, sonst schlägt der Test fehl.
+- `/robots.txt` und `/sitemap.xml` kommen aus dem Worker (`run_worker_first`), weil sie absolute Adressen brauchen. 404 über `not_found_handling: "404-page"`.
+- Ablauf zum Start: `docs/06-launch.md`.
+
 ## Nicht im MVP
 
 Visuelle KI-Erkennung, Video/Audio, Stripe, Mehrsprachigkeit, WP-Plugin-Anbindung (kommt als Erstes danach: Klarbild-Plugin meldet an die SaaS).

@@ -8,6 +8,8 @@ Regeln: Jede Session nimmt das oberste offene Ticket ohne 🧑 (🧑 = braucht B
 
 Website-Check ist geparkt: listet Logos, Teamfotos usw., erkennt eingebrannte Labels nicht, der Nutzer muss alles selbst beurteilen. Kein echter Nutzen. Wert liegt dort, wo das Bild entsteht und gekennzeichnet wird.
 
+- [ ] **T26** Klarbild-Seite `/klarbild/` auf der Website: was das Plugin macht (Erkennung beim Upload, Label, IPTC in allen Bildgrößen, Log), ehrlich "bald im WordPress-Verzeichnis", Kontakt für Agenturen. Wird `Plugin URI` im Plugin-Header und Ziel für Links aus dem Readme. In Sitemap aufnehmen.
+- [ ] 🧑 **B9** (nach B2) Google Search Console einrichten und Sitemap einreichen. Anleitung: `docs/06-launch.md` Schritt 6.
 - [ ] 🧑 **B8** Klarbild einmal in echtem WordPress ausprobieren (Testseite oder Local/wp-env): Plugin-ZIP holen (GitHub > Actions > letzter CI-Lauf auf main > Artifacts > `klarbild-plugin-zip`, entpacken ergibt `klarbild-0.1.0.zip`) und installieren, Sprache Deutsch prüfen, KI-Bild hochladen, Label im Beitrag ansehen, Log + CSV prüfen, Screenshots machen. Claude kann hier kein WordPress starten (Download von wordpress.org gesperrt, Start von heruntergeladenem WordPress in der Session nicht erlaubt).
 - [ ] 🧑 **B7** (nach B8) wordpress.org-Konto anlegen, Slug `klarbild` prüfen (Claude kommt nicht an wordpress.org), Plugin einreichen.
 
@@ -16,7 +18,7 @@ Website-Check ist geparkt: listet Logos, Teamfotos usw., erkennt eingebrannte La
 - [ ] 🧑 **B6** Statistik einschalten (5 Min., kostenlos): D1-Datenbank `dob-one-stats` anlegen, Database ID hier eintragen, Secret `STATS_PASSWORD` setzen. Anleitung: `docs/setup-cloudflare.md` > B6. Danach trägt Claude das Binding ein (nächster Lauf prüft das Feld).
   - Database ID: `afdd8083-64e1-452c-8ccc-502318326625` (27.11., in `wrangler.jsonc` eingetragen). Offen: Secret `STATS_PASSWORD`, falls noch nicht gesetzt.
 
-- [ ] 🧑 **B2** Domain kaufen. kenntlich.de vergeben, .ai zu teuer. **kenntlich.eu** kaufen (Fallback kenntlich.app via Cloudflare). Benjamin: Abend 27.11. oder 28.11. Claude kann Verfügbarkeit nicht prüfen (Shell blockiert). Marke: "kenntlich. Ein Produkt von dobsonstudio". Klarbild bleibt Name des WP-Plugins.
+- [ ] 🧑 **B2** Domain kaufen (danach Custom Domain verbinden, `docs/06-launch.md` Schritt 2). kenntlich.de vergeben, .ai zu teuer. **kenntlich.eu** kaufen (Fallback kenntlich.app via Cloudflare). Benjamin: Abend 27.11. oder 28.11. Claude kann Verfügbarkeit nicht prüfen (Shell blockiert). Marke: "kenntlich. Ein Produkt von dobsonstudio". Klarbild bleibt Name des WP-Plugins.
 - [ ] 🧑 **B5** Registerabfrage "kenntlich" und "klarbild" in TMview/DPMAregister (10 Min., kostenlos, Anleitung in `docs/03-marke.md`), Treffer dort eintragen.
 
 ### Sprint 2: Website-Check
@@ -25,8 +27,8 @@ Website-Check ist geparkt: listet Logos, Teamfotos usw., erkennt eingebrannte La
 
 ### Sprint 3: Accounts + Report
 
-- [ ] **T10** Magic-Link-Login (Supabase), Scans speichern.
-- [ ] **T11** PDF-Report (im Browser generiert).
+- [ ] (geparkt 03.12.) **T10** Magic-Link-Login (Supabase), Scans speichern. Hängt am geparkten Website-Check und an B3, bringt in der Testphase nichts.
+- [ ] (geparkt 03.12.) **T11** PDF-Report (im Browser generiert). Gleicher Grund wie T10.
 - [ ] **T12** (zurückgestellt) Warteliste mit Double-Opt-in, erst wenn Traffic da ist und Pro kurz vor Start steht.
 - [ ] 🧑 **B4** Impressum/Datenschutz freigeben (Betreiber: dobsonstudio?).
 
@@ -38,6 +40,8 @@ Website-Check ist geparkt: listet Logos, Teamfotos usw., erkennt eingebrannte La
 - [ ] (geparkt) **T16** (später) Eingebrannte Labels erkennen: OCR nur auf die 4 Bildecken, im Browser, selbst gehostet. Erst prüfen, ob Aufwand/Größe vertretbar ist.
 
 ## Erledigt
+
+- [x] 2026-12-03 T25 Launch-Vorbereitung SEO: `/robots.txt` und `/sitemap.xml` aus dem Worker (Adresse aus der Anfrage, nach dem Start feste Domain), zentrale Schalter `apps/web/src/site.ts` (`PRELAUNCH`, `SITE_ORIGIN`, Seitenliste), Open-Graph-Tags, `canonical`/`og:url` automatisch ab fester Domain, eigene 404-Seite (`not_found_handling`). Test hält Sitemap und noindex-Seiten synchron und verhindert Start ohne Domain. Launch-Checkliste `docs/06-launch.md`. Geprüft in workerd und mit `wrangler deploy --dry-run`. 8 neue Tests. T10/T11 geparkt.
 
 - [x] 2026-11-30 T24b Klarbild bereit zum Einreichen (bis auf Screenshots): `readme.txt` Englisch im wordpress.org-Format mit FAQ und Privacy-Abschnitt (Log speichert Login-Namen), Übersetzung Deutsch du (`de_DE`) und Sie (`de_DE_formal`), POT mit 73 Strings. Eigene PHP-Werkzeuge (kein gettext in der Session): `pnpm i18n:klarbild` (POT, prüft Text-Domain und translators-Kommentare), `pnpm zip:klarbild` (reproduzierbares ZIP ohne Tests, MO kompiliert). CI hängt das ZIP als Artifact an. 7 neue PHP-Tests (105 gesamt), Gegenprobe mit Python gettext, ZipArchive, unzip.
 
