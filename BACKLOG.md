@@ -9,7 +9,7 @@ Regeln: Jede Session nimmt das oberste offene Ticket ohne 🧑 (🧑 = braucht B
 Website-Check ist geparkt: listet Logos, Teamfotos usw., erkennt eingebrannte Labels nicht, der Nutzer muss alles selbst beurteilen. Kein echter Nutzen. Wert liegt dort, wo das Bild entsteht und gekennzeichnet wird.
 
 - [ ] 🧑 **B9** (nach B2) Google Search Console einrichten und Sitemap einreichen. Anleitung: `docs/06-launch.md` Schritt 6.
-- [ ] 🧑 **B8** Klarbild einmal in echtem WordPress ausprobieren (Testseite oder Local/wp-env): Plugin-ZIP holen (GitHub > Actions > letzter CI-Lauf auf main > Artifacts > `klarbild-plugin-zip`, entpacken ergibt `klarbild-0.1.0.zip`) und installieren, Sprache Deutsch prüfen, KI-Bild hochladen, Label im Beitrag ansehen, Log + CSV prüfen, Screenshots machen. Claude kann hier kein WordPress starten (Download von wordpress.org gesperrt, Start von heruntergeladenem WordPress in der Session nicht erlaubt).
+- [ ] 🧑 **B8** Klarbild einmal in echtem WordPress ausprobieren (10 Min., kostenlos, nichts installieren): **ein Klick** auf https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/CediStinson/dob-one/main/docs/playground/klarbild.json startet WordPress im Browser mit Klarbild, Deutsch, zwei Demo-Bildern und Testbeitrag. Prüfliste und 4 Screenshots für wordpress.org: `docs/playground/README.md`. Claude kann Playground in der Session nicht starten.
 - [ ] 🧑 **B7** (nach B8) wordpress.org-Konto anlegen, Slug `klarbild` prüfen (Claude kommt nicht an wordpress.org), Plugin einreichen.
 
 ### Sprint 1: Fundament + erstes Free Tool
@@ -39,6 +39,8 @@ Website-Check ist geparkt: listet Logos, Teamfotos usw., erkennt eingebrannte La
 - [ ] (geparkt) **T16** (später) Eingebrannte Labels erkennen: OCR nur auf die 4 Bildecken, im Browser, selbst gehostet. Erst prüfen, ob Aufwand/Größe vertretbar ist.
 
 ## Erledigt
+
+- [x] 2026-12-04 T27 Vorarbeit B8: WordPress-Playground-Blueprint `docs/playground/klarbild.json` (Klarbild aus `main`, Deutsch, MO wird im Playground kompiliert, zwei selbst erzeugte Demo-Bilder per normalem Upload, Testbeitrag mit Bild-Blöcken und Beitragsbild), Prüfliste mit 9 Schritten und Screenshot-Plan in `docs/playground/README.md`. Blueprint gegen das offizielle Schema geprüft und kompiliert (`@wp-playground/blueprints` 3.1.67), Demo-Bilder in TS und PHP gleich erkannt (ai/none). 5 neue PHP-Tests (110 gesamt) inkl. Mutationsprobe. Nicht in echtem Playground gelaufen (Session kommt nicht hin).
 
 - [x] 2026-12-03 T26 Klarbild-Seite `/klarbild/`: Funktionen, Eckdaten (kostenlos, GPL, sendet keine Daten, Deutsch/Englisch), ehrliche Grenzen, "Bald verfügbar" statt Download, Kontakt für frühe Tester und Agenturen, Label-Vorschau in Plugin-Maßen. In Sitemap, Footer und Startseite verlinkt. Desktop und Handy in Chromium geprüft. `Plugin URI` folgt mit der Domain (`docs/06-launch.md` Schritt 3).
 

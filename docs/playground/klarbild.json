@@ -1,0 +1,59 @@
+{
+  "$schema": "https://playground.wordpress.net/blueprint-schema.json",
+  "meta": {
+    "title": "Klarbild Test (B8)",
+    "description": "Klarbild aus dem main-Branch, deutsche Oberfläche, zwei Demo-Bilder und ein Testbeitrag.",
+    "author": "dobsonstudio",
+    "categories": ["Plugins"]
+  },
+  "landingPage": "/wp-admin/upload.php?mode=list",
+  "preferredVersions": {
+    "php": "8.3",
+    "wp": "latest"
+  },
+  "login": true,
+  "steps": [
+    {
+      "step": "setSiteLanguage",
+      "language": "de_DE"
+    },
+    {
+      "step": "installPlugin",
+      "pluginData": {
+        "resource": "git:directory",
+        "url": "https://github.com/CediStinson/dob-one",
+        "ref": "main",
+        "refType": "branch",
+        "path": "apps/klarbild"
+      },
+      "options": {
+        "activate": true,
+        "targetFolderName": "klarbild"
+      }
+    },
+    {
+      "step": "runPHP",
+      "code": "<?php\n// Klarbild aus Git enthält nur PO-Dateien. MO wie im Plugin-ZIP kompilieren.\nrequire '/wordpress/wp-load.php';\nrequire_once WP_PLUGIN_DIR . '/klarbild/build/I18n.php';\nforeach (['de_DE', 'de_DE_formal'] as $locale) {\n    $po = WP_PLUGIN_DIR . '/klarbild/languages/klarbild-' . $locale . '.po';\n    $mo = \\Klarbild\\Build\\I18n::compileMo(\\Klarbild\\Build\\I18n::parsePo(file_get_contents($po)));\n    file_put_contents(substr($po, 0, -3) . '.mo', $mo);\n}\n"
+    },
+    {
+      "step": "writeFile",
+      "path": "/tmp/ki-demo.jpg",
+      "data": {
+        "resource": "url",
+        "url": "https://raw.githubusercontent.com/CediStinson/dob-one/main/docs/playground/ki-demo.jpg"
+      }
+    },
+    {
+      "step": "writeFile",
+      "path": "/tmp/foto-demo.jpg",
+      "data": {
+        "resource": "url",
+        "url": "https://raw.githubusercontent.com/CediStinson/dob-one/main/docs/playground/foto-demo.jpg"
+      }
+    },
+    {
+      "step": "runPHP",
+      "code": "<?php\n// Beide Demo-Bilder wie ein normaler Upload in die Mediathek holen (löst Klarbilds Erkennung\n// und das IPTC-Schreiben aus) und einen Testbeitrag mit Bild-Blöcken anlegen.\nrequire '/wordpress/wp-load.php';\nrequire_once ABSPATH . 'wp-admin/includes/file.php';\nrequire_once ABSPATH . 'wp-admin/includes/media.php';\nrequire_once ABSPATH . 'wp-admin/includes/image.php';\nwp_set_current_user(1);\n$ids = [];\nforeach (['ki-demo' => 'KI-Bild (Demo)', 'foto-demo' => 'Foto ohne KI (Demo)'] as $name => $title) {\n    $tmp = '/tmp/' . $name . '-upload.jpg';\n    copy('/tmp/' . $name . '.jpg', $tmp);\n    $id = media_handle_sideload(['name' => $name . '.jpg', 'tmp_name' => $tmp], 0, $title);\n    if (is_wp_error($id)) {\n        throw new Exception($name . ': ' . $id->get_error_message());\n    }\n    $ids[$name] = $id;\n}\n$block = function (int $id, string $alt): string {\n    $src = esc_url(wp_get_attachment_image_url($id, 'large'));\n    return '<!-- wp:image {\"id\":' . $id . ',\"sizeSlug\":\"large\"} -->' . \"\\n\"\n        . '<figure class=\"wp-block-image size-large\"><img src=\"' . $src . '\" alt=\"' . esc_attr($alt) . '\" class=\"wp-image-' . $id . '\"/></figure>' . \"\\n\"\n        . '<!-- /wp:image -->';\n};\n$content = implode(\"\\n\\n\", [\n    '<!-- wp:paragraph --><p>Oben ein Bild mit KI-Hinweis in den Metadaten: Klarbild zeigt das Label \"KI\". Unten ein Foto ohne Hinweis: kein Label.</p><!-- /wp:paragraph -->',\n    $block($ids['ki-demo'], 'Abendlandschaft mit Sonne'),\n    $block($ids['foto-demo'], 'Grüne Hügel am Morgen'),\n]);\n$post = wp_insert_post([\n    'post_title' => 'Klarbild Test',\n    'post_name' => 'klarbild-test',\n    'post_content' => $content,\n    'post_status' => 'publish',\n], true);\nif (is_wp_error($post)) {\n    throw new Exception($post->get_error_message());\n}\nset_post_thumbnail($post, $ids['ki-demo']);\n"
+    }
+  ]
+}
