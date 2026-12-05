@@ -1,5 +1,7 @@
 ---
 import Base from "../../../layouts/Base.astro";
+import Faq from "../../../components/Faq.astro";
+import { WEBP_FAQ } from "../../../lib/faq.ts";
 import { QUALITY } from "../../../lib/webp/convert.ts";
 
 const sizes = [
@@ -130,6 +132,8 @@ const sizes = [
         </li>
       </ul>
     </section>
+
+    <Faq items={WEBP_FAQ} />
   </main>
 </Base>
 

@@ -1,0 +1,83 @@
+---
+import type { FaqItem } from "../lib/faq.ts";
+
+interface Props {
+  items: readonly FaqItem[];
+  title?: string;
+}
+const { items, title = "Häufige Fragen" } = Astro.props;
+const external = (href: string) => /^https?:\/\//.test(href);
+---
+
+<section class="faq" aria-labelledby="faq-title">
+  <h2 id="faq-title">{title}</h2>
+  {
+    items.map((item) => (
+      <details>
+        <summary>{item.q}</summary>
+        <div class="answer">
+          {item.a.map((p) => (
+            <p>{p}</p>
+          ))}
+          {item.link && (
+            <p>
+              <a href={item.link.href} rel={external(item.link.href) ? "noopener" : undefined}>
+                {item.link.text}
+              </a>
+            </p>
+          )}
+        </div>
+      </details>
+    ))
+  }
+</section>
+
+<style>
+  .faq {
+    margin-top: 72px;
+    max-width: 720px;
+  }
+  .faq h2 {
+    font-size: 22px;
+    margin: 0 0 16px;
+  }
+  details {
+    border-top: 1px solid var(--line);
+  }
+  details:last-of-type {
+    border-bottom: 1px solid var(--line);
+  }
+  summary {
+    cursor: pointer;
+    list-style: none;
+    padding: 16px 32px 16px 0;
+    font-weight: 600;
+    position: relative;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary::after {
+    content: "+";
+    position: absolute;
+    right: 4px;
+    top: 14px;
+    color: var(--accent);
+    font-size: 20px;
+    font-weight: 400;
+  }
+  details[open] summary::after {
+    content: "−";
+  }
+  summary:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .answer {
+    padding: 0 0 12px;
+    color: var(--muted);
+  }
+  .answer p {
+    margin: 0 0 12px;
+  }
+</style>

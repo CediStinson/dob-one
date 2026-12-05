@@ -22,8 +22,8 @@ export interface SitePage {
 /** Alle Seiten, die in die Sitemap gehören. Seiten mit noindex gehören nicht hinein (Test prüft das). */
 export const SITE_PAGES: readonly SitePage[] = [
   { path: "/", lastmod: "2026-12-03" },
-  { path: "/tools/ki-label-generator/", lastmod: "2026-11-27" },
-  { path: "/tools/bild-in-webp-umwandeln/", lastmod: "2026-11-27" },
+  { path: "/tools/ki-label-generator/", lastmod: "2026-12-05" },
+  { path: "/tools/bild-in-webp-umwandeln/", lastmod: "2026-12-05" },
   { path: "/klarbild/", lastmod: "2026-12-03" },
   { path: "/impressum/", lastmod: "2026-11-27" },
   { path: "/datenschutz/", lastmod: "2026-11-27" },

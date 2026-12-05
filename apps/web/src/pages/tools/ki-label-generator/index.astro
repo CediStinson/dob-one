@@ -1,5 +1,7 @@
 ---
 import Base from "../../../layouts/Base.astro";
+import Faq from "../../../components/Faq.astro";
+import { LABEL_FAQ } from "../../../lib/faq.ts";
 import {
   BADGE_SIZE,
   DEFAULT_BADGE,
@@ -35,8 +37,8 @@ const formats = [
 ---
 
 <Base
-  title="KI-Label-Generator. kenntlich"
-  description="Bilder kostenlos mit einem sichtbaren KI-Hinweis versehen. Läuft komplett im Browser, Ihre Bilder werden nicht hochgeladen."
+  title="KI-Bilder kennzeichnen: KI-Label-Generator kostenlos. kenntlich"
+  description="KI-Bilder kostenlos mit sichtbarem KI-Label und IPTC-Hinweis versehen, angelehnt an die EU-Icons. Läuft im Browser, nichts wird hochgeladen."
 >
   <main class="wrap tool">
     <p class="eyebrow">Free Tool</p>
@@ -258,6 +260,8 @@ const formats = [
         </li>
       </ul>
     </section>
+
+    <Faq items={LABEL_FAQ} />
   </main>
 </Base>
 
