@@ -26,7 +26,7 @@ export const SITE_PAGES: readonly SitePage[] = [
   { path: "/tools/bild-in-webp-umwandeln/", lastmod: "2026-12-05" },
   { path: "/klarbild/", lastmod: "2026-12-03" },
   { path: "/impressum/", lastmod: "2026-11-27" },
-  { path: "/datenschutz/", lastmod: "2026-11-27" },
+  { path: "/datenschutz/", lastmod: "2026-12-06" },
 ];
 
 /** Absolute URL für einen Pfad, oder null solange die Domain offen ist. */

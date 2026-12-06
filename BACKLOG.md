@@ -29,7 +29,7 @@ Website-Check ist geparkt: listet Logos, Teamfotos usw., erkennt eingebrannte La
 - [ ] (geparkt 03.12.) **T10** Magic-Link-Login (Supabase), Scans speichern. Hängt am geparkten Website-Check und an B3, bringt in der Testphase nichts.
 - [ ] (geparkt 03.12.) **T11** PDF-Report (im Browser generiert). Gleicher Grund wie T10.
 - [ ] **T12** (zurückgestellt) Warteliste mit Double-Opt-in, erst wenn Traffic da ist und Pro kurz vor Start steht.
-- [ ] 🧑 **B4** Impressum/Datenschutz freigeben (Betreiber: dobsonstudio?).
+- [ ] 🧑 **B4** Impressum/Datenschutz freigeben. Beide Texte fertig als Entwurf, 6 Kreuzchen in `docs/b4-freigabe.md` (10 Min.).
 
 ### Geparkt
 
@@ -39,6 +39,8 @@ Website-Check ist geparkt: listet Logos, Teamfotos usw., erkennt eingebrannte La
 - [ ] (geparkt) **T16** (später) Eingebrannte Labels erkennen: OCR nur auf die 4 Bildecken, im Browser, selbst gehostet. Erst prüfen, ob Aufwand/Größe vertretbar ist.
 
 ## Erledigt
+
+- [x] 2026-12-06 T29 (Vorarbeit B4, alle offenen Tickets brauchen 🧑) Vollständige Datenschutzerklärung als Entwurf statt Kurzfassung: Verantwortlicher, Hosting Cloudflare (DPF, AV-Vertrag), Fehlerprotokoll (Workers Logs), IP nur kurz im Arbeitsspeicher fürs Rate-Limit, anonyme Zähler mit allen Ereignissen, Tools nur im Browser, Website-Check, E-Mail, keine Cookies, Rechte Art. 15 bis 21 und 77, LfDI Baden-Württemberg, Stand-Datum. Freigabe-Checkliste `docs/b4-freigabe.md` (6 Entscheidungen). Test `legal.test.ts` prüft Pflichtangaben, Ereignisse gegen den Code, Stand vs. Sitemap, Copy-Regeln auf Impressum und Datenschutz. 10 neue Tests (225 TS), Handy-Ansicht in Chromium geprüft.
 
 - [x] 2026-12-05 T28 (Vorarbeit Launch, alle offenen Tickets brauchen 🧑) "Häufige Fragen" auf Label-Generator (7 Fragen: Pflicht nach Art. 50 ohne Rechtsberatungs-Versprechen, Varianten, Position/Größe, Upload, IPTC, Metadaten-Verlust in WordPress mit Verweis auf Klarbild, Erkennungsgrenzen) und WebP-Tool (7 Fragen: Upload, Qualität, Ersparnis, WordPress ab 5.8, Browser, Transparenz, Metadaten). Komponente `Faq.astro` mit `<details>`, Inhalte als reiner Text in `apps/web/src/lib/faq.ts`. Label-Generator mit SEO-Titel "KI-Bilder kennzeichnen". Test prüft Copy-Regeln (keine Gedankenstriche, keine Versprechen, Sie-Form, Links nur Sitemap/EUR-Lex). 10 neue Tests (215 TS), Desktop und Handy in Chromium geprüft.
 
