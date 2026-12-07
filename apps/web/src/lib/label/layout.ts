@@ -3,6 +3,8 @@
  * Kein DOM, damit testbar. Textbreiten kommen über eine Messfunktion herein.
  */
 
+import type { Lang } from "../i18n.ts";
+
 export type Position = "top-left" | "top-right" | "bottom-left" | "bottom-right";
 export type Variant = "short" | "gen" | "mod";
 export type ColorPreset = "black" | "white" | "black50" | "white50";
@@ -15,6 +17,8 @@ export interface BadgeOptions {
   /** Höhe in % der kürzeren Bildkante, 4 bis 20 */
   sizePct: number;
   position: Position;
+  /** Sprache des Labels: "KI" (de, Standard) oder "AI" (en). */
+  lang?: Lang;
 }
 
 export interface TextOptions {
@@ -34,12 +38,13 @@ export type LabelOptions = BadgeOptions | TextOptions;
 /** Breite eines Textes in px bei gegebener Schriftstärke und -größe. */
 export type Measure = (text: string, weight: number, fontSize: number) => number;
 
-export const BADGE_TEXT = "KI";
-export const VARIANT_EXTRA: Record<Variant, string | null> = {
-  short: null,
-  gen: "GENERIERT",
-  mod: "MODIFIZIERT",
+export const BADGE_TEXTS: Record<Lang, string> = { de: "KI", en: "AI" };
+export const VARIANT_EXTRAS: Record<Lang, Record<Variant, string | null>> = {
+  de: { short: null, gen: "GENERIERT", mod: "MODIFIZIERT" },
+  en: { short: null, gen: "GENERATED", mod: "MODIFIED" },
 };
+export const BADGE_TEXT = BADGE_TEXTS.de;
+export const VARIANT_EXTRA = VARIANT_EXTRAS.de;
 export const WEIGHT_BOLD = 700;
 export const WEIGHT_SEMI = 600;
 
@@ -58,7 +63,11 @@ export const TEMPLATES = [
   "Bild: KI-generiert",
 ] as const;
 
-export const TEXT_TEMPLATE = "Dieses Bild wurde mit Unterstützung von KI erstellt";
+export const TEXT_TEMPLATES: Record<Lang, string> = {
+  de: "Dieses Bild wurde mit Unterstützung von KI erstellt",
+  en: "This image was created with the help of AI",
+};
+export const TEXT_TEMPLATE = TEXT_TEMPLATES.de;
 export const MAX_TEXT = 100;
 export const MIN_FONT_PX = 11;
 
@@ -105,6 +114,8 @@ export interface BadgeLayout {
   kiX: number;
   extraX: number | null;
   extra: string | null;
+  /** "KI" oder "AI" */
+  badge: string;
 }
 
 function place(
@@ -125,14 +136,16 @@ function place(
 export function computeBadge(
   w: number,
   h: number,
-  opts: Pick<BadgeOptions, "variant" | "sizePct" | "position">,
+  opts: Pick<BadgeOptions, "variant" | "sizePct" | "position" | "lang">,
   measure: Measure,
 ): BadgeLayout {
+  const lang = opts.lang ?? "de";
+  const badge = BADGE_TEXTS[lang];
   const s = Math.min(w, h);
   const pct = clamp(opts.sizePct, BADGE_SIZE.min, BADGE_SIZE.max, BADGE_SIZE.default);
   const height = Math.max(32, (s * pct) / 100);
   const margin = Math.max(4, s * 0.012);
-  const extra = VARIANT_EXTRA[opts.variant];
+  const extra = VARIANT_EXTRAS[lang][opts.variant];
 
   if (!extra) {
     const fontSize = height * 0.44;
@@ -149,6 +162,7 @@ export function computeBadge(
       kiX: x + height / 2,
       extraX: null,
       extra: null,
+      badge,
     };
   }
 
@@ -156,7 +170,7 @@ export function computeBadge(
   const extraFontSize = fontSize * 0.86;
   const padX = height * 0.32;
   const gap = height * 0.18;
-  const kiW = measure(BADGE_TEXT, WEIGHT_BOLD, fontSize);
+  const kiW = measure(badge, WEIGHT_BOLD, fontSize);
   const extraW = measure(extra, WEIGHT_SEMI, extraFontSize);
   const width = padX * 2 + kiW + gap + extraW;
   const { x, y } = place(w, h, width, height, margin, margin, opts.position);
@@ -172,6 +186,7 @@ export function computeBadge(
     kiX: x + padX,
     extraX: x + padX + kiW + gap,
     extra,
+    badge,
   };
 }
 
@@ -249,10 +264,10 @@ export function computeText(
   };
 }
 
-/** Dateiname für den Download: name.jpg -> name-ki-label.jpg */
-export function labeledFileName(name: string, ext: string): string {
-  const base = name.replace(/\.[^./\\]+$/, "") || "bild";
-  return `${base}-ki-label.${ext}`;
+/** Dateiname für den Download: name.jpg -> name-ki-label.jpg (en: name-ai-label.jpg) */
+export function labeledFileName(name: string, ext: string, lang: Lang = "de"): string {
+  const base = name.replace(/\.[^./\\]+$/, "") || (lang === "en" ? "image" : "bild");
+  return `${base}-${lang === "en" ? "ai" : "ki"}-label.${ext}`;
 }
 
 /** Ausgabeformat. "original": JPEG und WebP bleiben, alles andere wird PNG. */

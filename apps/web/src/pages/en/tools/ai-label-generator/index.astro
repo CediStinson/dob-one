@@ -1,0 +1,272 @@
+---
+import Base from "../../../../layouts/Base.astro";
+import "../../../../styles/pages/label-generator.css";
+import Faq from "../../../../components/Faq.astro";
+import { LABEL_FAQ_EN } from "../../../../lib/faq.ts";
+import {
+  BADGE_SIZE,
+  DEFAULT_BADGE,
+  DEFAULT_TEXT,
+  MAX_TEXT,
+  TEXT_SIZE,
+  TEXT_TEMPLATES,
+} from "../../../../lib/label/layout.ts";
+
+const positions = [
+  ["top-left", "Top left"],
+  ["top-right", "Top right"],
+  ["bottom-left", "Bottom left"],
+  ["bottom-right", "Bottom right"],
+] as const;
+const variants = [
+  ["short", "AI"],
+  ["gen", "Generated"],
+  ["mod", "Modified"],
+] as const;
+const colors = [
+  ["black", "Black"],
+  ["white", "White"],
+  ["black50", "Black 50 %"],
+  ["white50", "White 50 %"],
+] as const;
+const formats = [
+  ["original", "Same as original"],
+  ["png", "PNG"],
+  ["jpg", "JPG"],
+  ["webp", "WebP"],
+] as const;
+---
+
+<Base
+  title="Label AI images: free AI label generator. kenntlich"
+  description="Add a visible AI label and an IPTC notice to your images for free, based on the EU icons. Runs in your browser, nothing is uploaded."
+>
+  <main class="wrap tool">
+    <p class="eyebrow">Free Tool</p>
+    <h1>AI label generator</h1>
+    <p class="lead">
+      Add a visible AI label to your images, based on the EU icons, or use your own text. You
+      also see whether a file's metadata points to AI.
+    </p>
+    <ul class="facts">
+      <li>Your images never leave your browser</li>
+      <li>No login, no cookies</li>
+      <li>Up to 20 images at once</li>
+    </ul>
+
+    <div class="layout">
+      <form id="label-options" class="panel" aria-label="Label settings">
+        <fieldset>
+          <legend>Type</legend>
+          <div class="seg two">
+            <label><input type="radio" name="mode" value="badge" checked /><span>AI label</span></label>
+            <label><input type="radio" name="mode" value="text" /><span>Custom text</span></label>
+          </div>
+        </fieldset>
+
+        <div id="badge-options">
+          <fieldset>
+            <legend>Variant</legend>
+            <div class="seg">
+              {
+                variants.map(([v, l]) => (
+                  <label>
+                    <input type="radio" name="variant" value={v} checked={v === DEFAULT_BADGE.variant} />
+                    <span>{l}</span>
+                  </label>
+                ))
+              }
+            </div>
+            <p class="help">Based on the EU icons for AI labelling. The label always reads “AI”.</p>
+          </fieldset>
+
+          <fieldset>
+            <legend>Colour</legend>
+            <div class="seg two">
+              {
+                colors.map(([v, l]) => (
+                  <label>
+                    <input type="radio" name="color" value={v} checked={v === DEFAULT_BADGE.color} />
+                    <span>{l}</span>
+                  </label>
+                ))
+              }
+            </div>
+            <p class="help warn" id="color-hint" hidden>
+              The label must stay clearly recognisable. Check in the preview that it stands out from the image.
+            </p>
+          </fieldset>
+
+          <fieldset>
+            <legend>Size <output id="badge-size-out" for="badge-size">{DEFAULT_BADGE.sizePct} %</output></legend>
+            <input
+              id="badge-size"
+              name="badgeSize"
+              type="range"
+              min={BADGE_SIZE.min}
+              max={BADGE_SIZE.max}
+              step="1"
+              value={DEFAULT_BADGE.sizePct}
+            />
+            <p class="help">Height as a percentage of the shorter image edge.</p>
+          </fieldset>
+        </div>
+
+        <div id="text-options" hidden>
+          <fieldset>
+            <legend>Text</legend>
+            <label class="opt">
+              <input type="radio" name="textSource" value="template" checked />
+              {TEXT_TEMPLATES.en}
+            </label>
+            <label class="opt">
+              <input type="radio" name="textSource" value="custom" />
+              Custom text
+            </label>
+            <input
+              id="custom-text"
+              type="text"
+              maxlength={MAX_TEXT}
+              placeholder="e.g. Image created with AI"
+              aria-label="Custom label text"
+              disabled
+            />
+          </fieldset>
+
+          <fieldset>
+            <legend>Brightness <output id="gray-out" for="gray">White</output></legend>
+            <input id="gray" name="gray" type="range" min="0" max="100" step="5" value={DEFAULT_TEXT.gray} />
+            <p class="help">From black to white. A soft shadow in the opposite colour keeps the text readable.</p>
+          </fieldset>
+
+          <fieldset>
+            <legend>Font size <output id="text-size-out" for="text-size">{DEFAULT_TEXT.sizePct} %</output></legend>
+            <input
+              id="text-size"
+              name="textSize"
+              type="range"
+              min={TEXT_SIZE.min}
+              max={TEXT_SIZE.max}
+              step="0.5"
+              value={DEFAULT_TEXT.sizePct}
+            />
+          </fieldset>
+
+          <fieldset>
+            <legend>Opacity <output id="opacity-out" for="opacity">90 %</output></legend>
+            <input id="opacity" name="opacity" type="range" min="30" max="100" step="5" value="90" />
+          </fieldset>
+        </div>
+
+        <fieldset>
+          <legend>Position</legend>
+          <div class="seg two">
+            {
+              positions.map(([v, l]) => (
+                <label>
+                  <input type="radio" name="position" value={v} checked={v === "bottom-right"} />
+                  <span>{l}</span>
+                </label>
+              ))
+            }
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Machine-readable notice</legend>
+          <label class="opt">
+            <input type="radio" name="marker" value="trainedAlgorithmicMedia" checked />
+            AI-generated
+          </label>
+          <label class="opt">
+            <input type="radio" name="marker" value="compositeWithTrainedAlgorithmicMedia" />
+            Edited with AI or composite
+          </label>
+          <label class="opt">
+            <input type="radio" name="marker" value="none" />
+            Do not embed
+          </label>
+          <p class="help">Written into the file as IPTC information.</p>
+        </fieldset>
+
+        <fieldset>
+          <legend>File format</legend>
+          <div class="seg two">
+            {
+              formats.map(([v, l]) => (
+                <label>
+                  <input type="radio" name="format" value={v} checked={v === "original"} />
+                  <span>{l}</span>
+                </label>
+              ))
+            }
+          </div>
+        </fieldset>
+      </form>
+
+      <section class="work" aria-label="Images">
+        <label id="drop" class="drop" for="files">
+          <strong>Drag images here or choose files</strong>
+          <span>JPEG, PNG, WebP, AVIF. Up to 40 MB per image.</span>
+          <input
+            id="files"
+            type="file"
+            accept="image/jpeg,image/png,image/webp,image/avif"
+            multiple
+          />
+        </label>
+        <p id="tool-msg" class="msg" role="status" aria-live="polite"></p>
+        <div class="bulk">
+          <button type="button" id="download-all" class="btn" hidden disabled
+            >Download all as ZIP</button
+          >
+          <button type="button" id="clear-all" class="btn ghost" disabled>Remove all</button>
+        </div>
+        <ul id="items" class="items"></ul>
+      </section>
+    </div>
+
+    <template id="item-template">
+      <li class="item">
+        <div class="preview"></div>
+        <div class="meta">
+          <p class="name"></p>
+          <div class="verdict"><strong></strong><span></span></div>
+          <div class="actions">
+            <button type="button" class="btn small dl">Download</button>
+            <button type="button" class="btn small ghost rm">Remove</button>
+          </div>
+        </div>
+      </li>
+    </template>
+
+    <section class="note-block">
+      <h2>Good to know</h2>
+      <ul class="muted">
+        <li>
+          The download contains the visible label and, if selected, a machine-readable notice
+          based on the IPTC standard (DigitalSourceType). Other metadata of the original file
+          (including C2PA credentials) is not kept. Keep your original.
+        </li>
+        <li>
+          The metadata assessment is a hint, not proof. If metadata is missing, an image can still
+          have been created with AI.
+        </li>
+        <li>
+          Whether and how you have to label depends on the individual case. This tool does not
+          replace legal advice. The legal basis is Article&nbsp;50 of the EU AI Act (<a
+            href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R1689"
+            rel="noopener">EUR-Lex</a
+          >).
+        </li>
+      </ul>
+    </section>
+
+    <Faq items={LABEL_FAQ_EN} />
+  </main>
+</Base>
+
+<script>
+  import "../../../../scripts/label-tool.ts";
+</script>
+

@@ -1,5 +1,4 @@
 import {
-  BADGE_TEXT,
   COLOR_PRESETS,
   computeBadge,
   computeText,
@@ -58,7 +57,7 @@ function drawBadge(ctx: CanvasRenderingContext2D, w: number, h: number, opts: Ba
   ctx.textBaseline = "middle";
   ctx.font = font(WEIGHT_BOLD, b.fontSize);
   ctx.textAlign = b.extra ? "left" : "center";
-  ctx.fillText(BADGE_TEXT, b.kiX, b.textY);
+  ctx.fillText(b.badge, b.kiX, b.textY);
   if (b.extra && b.extraX !== null) {
     ctx.font = font(WEIGHT_SEMI, b.extraFontSize);
     ctx.fillText(b.extra, b.extraX, b.textY);

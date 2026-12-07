@@ -1,0 +1,152 @@
+---
+import Base from "../../layouts/Base.astro";
+import "../../styles/pages/home.css";
+
+const problems = [
+  {
+    title: "Visibly labelled",
+    text: "A clear AI label right in the image. Anyone who sees the image knows at once that AI was involved.",
+  },
+  {
+    title: "Machine-readable marking",
+    text: "On export, the generator can write the IPTC notice \u201cAI-generated\u201d into the file. Platforms and checking tools can read it.",
+  },
+  {
+    title: "No upload",
+    text: "Everything runs in your browser. Your images are not uploaded and not stored.",
+  },
+];
+
+const steps = [
+  { n: "1", title: "Choose images", text: "Up to 20 images at once, JPG, PNG or WebP." },
+  {
+    n: "2",
+    title: "Choose a label",
+    text: "Set variant, position, size and colour. The preview shows the result instantly.",
+  },
+  {
+    n: "3",
+    title: "Download",
+    text: "One by one or all as a ZIP, with a visible label and an AI notice in the metadata.",
+  },
+];
+
+const trust = [
+  "Developed in Germany",
+  "No cookies, no tracking of individuals",
+  "Your images never leave your browser",
+  "Free, no login",
+];
+
+const stand = "27.11.2026";
+const eurLex = "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R1689";
+const contact = "mailto:info@dobsonstudio.com?subject=kenntlich";
+---
+
+<Base
+  title="kenntlich. Label AI images properly"
+  description="Label AI images in 10 seconds: a visible label and a machine-readable AI notice, free and right in your browser."
+>
+  <main>
+    <section class="wrap hero">
+      <p class="eyebrow">Art. 50 EU AI Act</p>
+      <h1>Label AI images properly <span>in 10 seconds.</span></h1>
+      <p class="lead">
+        A visible label in the image and a machine-readable AI notice in the file. Free, no login,
+        right in your browser.
+      </p>
+      <div class="cta">
+        <a href="/en/tools/ai-label-generator/" class="btn">Label images now</a>
+        <a href="#so-gehts" class="btn ghost">How it works</a>
+      </div>
+      <ul class="trust" aria-label="What you can expect">
+        {
+          trust.map((t) => (
+            <li>
+              <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+                <path d="M5 10.5l3.2 3.2L15 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              {t}
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section class="wrap block">
+      <h2>What the label generator does</h2>
+      <div class="grid three">
+        {
+          problems.map((p) => (
+            <article class="card">
+              <h3>{p.title}</h3>
+              <p class="muted">{p.text}</p>
+            </article>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="wrap block" id="so-gehts">
+      <h2>How it works</h2>
+      <ol class="grid three steps">
+        {
+          steps.map((s) => (
+            <li class="card">
+              <span class="num">{s.n}</span>
+              <h3>{s.title}</h3>
+              <p class="muted">{s.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+      <p class="after">
+        <a href="/en/tools/ai-label-generator/" class="btn">Go to the AI label generator</a>
+        <a href="/en/tools/convert-image-to-webp/" class="btn ghost">Convert images to WebP</a>
+      </p>
+    </section>
+
+    <section class="wrap block">
+      <div class="grid two">
+        <article class="card plain">
+          <h3>What we refer to</h3>
+          <p class="muted">
+            Article&nbsp;50 of Regulation (EU) 2024/1689 (EU AI Act) sets out transparency
+            obligations for AI systems and AI-generated content.
+          </p>
+          <p><a href={eurLex} rel="noopener">Read the regulation on EUR-Lex</a></p>
+          <p class="faint">Content as of: {stand}</p>
+        </article>
+        <article class="card plain">
+          <h3>Who is behind it</h3>
+          <p class="muted">
+            kenntlich is a product by dobsonstudio from Rottweil, Germany. You have a real contact
+            person with a name and address.
+          </p>
+          <p><a href="/impressum/" hreflang="de">Legal notice (German)</a></p>
+        </article>
+      </div>
+    </section>
+
+    <section class="wrap block" id="kontakt">
+      <div class="card contact">
+        <div>
+          <h2>More than a few images?</h2>
+          <p class="muted">
+            <a href="/en/klarbild/">Klarbild</a> is coming for WordPress: it detects AI images on
+            upload and labels them automatically. Interested in a mode for agencies? Write to us.
+          </p>
+        </div>
+        <a href={contact} class="btn ghost">info@dobsonstudio.com</a>
+      </div>
+    </section>
+
+    <section class="wrap block">
+      <p class="note">
+        kenntlich helps you label images and analyses metadata. The results are hints, not proof,
+        and do not replace legal advice.
+      </p>
+    </section>
+  </main>
+</Base>
+

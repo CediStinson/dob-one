@@ -8,15 +8,25 @@ interface Props {
   /** Seite dauerhaft aus Suchmaschinen halten (z. B. geparkter Website-Check). */
   noindex?: boolean;
 }
-import { PRELAUNCH, canonicalUrl } from "../site.ts";
+import { PRELAUNCH, altPath, canonicalUrl } from "../site.ts";
+import { CHROME, langOfPath } from "../lib/i18n.ts";
 const { title, description, noindex = false } = Astro.props;
+const path = Astro.url.pathname;
+const lang = langOfPath(path);
+const t = CHROME[lang];
+const alt = altPath(path);
+const altT = CHROME[lang === "de" ? "en" : "de"];
 const robots = PRELAUNCH || noindex ? "noindex" : undefined;
 // Erst mit fester Domain (SITE_ORIGIN): canonical und og:url, damit workers.dev nicht doppelt zählt.
-const canonical = noindex ? null : canonicalUrl(Astro.url.pathname);
+const canonical = noindex ? null : canonicalUrl(path);
+// hreflang nur mit fester Domain (absolute Adressen) und wenn es das Gegenstück gibt.
+const altUrl = canonical && alt ? canonicalUrl(alt) : null;
+const deUrl = lang === "de" ? canonical : altUrl;
+const enUrl = lang === "en" ? canonical : altUrl;
 ---
 
 <!doctype html>
-<html lang="de">
+<html lang={t.htmlLang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
@@ -24,9 +34,18 @@ const canonical = noindex ? null : canonicalUrl(Astro.url.pathname);
     <meta name="description" content={description} />
     {robots && <meta name="robots" content={robots} />}
     {canonical && <link rel="canonical" href={canonical} />}
+    {
+      deUrl && enUrl && (
+        <>
+          <link rel="alternate" hreflang="de" href={deUrl} />
+          <link rel="alternate" hreflang="en" href={enUrl} />
+          <link rel="alternate" hreflang="x-default" href={deUrl} />
+        </>
+      )
+    }
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="kenntlich" />
-    <meta property="og:locale" content="de_DE" />
+    <meta property="og:locale" content={t.ogLocale} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     {canonical && <meta property="og:url" content={canonical} />}
@@ -36,11 +55,24 @@ const canonical = noindex ? null : canonicalUrl(Astro.url.pathname);
   <body>
     <div class="top-bar">
       <header class="wrap top">
-        <a href="/" class="logo">kenntlich<span>.</span></a>
+        <a href={t.home} class="logo">kenntlich<span>.</span></a>
         <nav>
-          <a href="/#so-gehts">So funktioniert es</a>
-          <a href="/#kontakt">Kontakt</a>
-          <a href="/tools/ki-label-generator/" class="btn small">Label-Generator</a>
+          <a href={`${t.home}#so-gehts`}>{t.howItWorks}</a>
+          <a href={`${t.home}#kontakt`}>{t.contact}</a>
+          {
+            alt && (
+              <a
+                href={alt}
+                class="lang"
+                hreflang={altT.htmlLang}
+                lang={altT.htmlLang}
+                title={t.switchLabel}
+              >
+                {t.switchShort}
+              </a>
+            )
+          }
+          <a href={t.labelGeneratorHref} class="btn small">{t.labelGenerator}</a>
         </nav>
       </header>
     </div>
@@ -48,14 +80,14 @@ const canonical = noindex ? null : canonicalUrl(Astro.url.pathname);
     <div class="site-foot">
       <footer class="wrap foot">
         <div>
-          <p><strong>kenntlich.</strong> Ein Produkt von dobsonstudio</p>
-          <p>Entwickelt in Rottweil, Deutschland. Ohne Cookies, ohne Tracking von Personen.</p>
+          <p><strong>kenntlich.</strong> {t.byline}</p>
+          <p>{t.madeIn}</p>
         </div>
         <nav>
-          <a href="/tools/bild-in-webp-umwandeln/">PNG/JPG in WebP</a>
-          <a href="/klarbild/">WordPress-Plugin</a>
-          <a href="/impressum/">Impressum</a>
-          <a href="/datenschutz/">Datenschutz</a>
+          <a href={t.webpHref}>{t.webp}</a>
+          <a href={t.pluginHref}>{t.plugin}</a>
+          <a href="/impressum/" hreflang={lang === "en" ? "de" : undefined}>{t.imprint}</a>
+          <a href="/datenschutz/" hreflang={lang === "en" ? "de" : undefined}>{t.privacy}</a>
         </nav>
       </footer>
     </div>

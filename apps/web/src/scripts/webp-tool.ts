@@ -11,6 +11,11 @@ import {
 } from "../lib/webp/convert.ts";
 import { createZip, uniqueNames } from "../lib/zip.ts";
 import { track } from "./stats.ts";
+import { pageLang } from "../lib/i18n.ts";
+import { WEBP_TEXTS } from "../lib/tool-texts.ts";
+
+const lang = pageLang();
+const T = WEBP_TEXTS[lang];
 
 const MAX_FILES = 30;
 const MAX_BYTES = 40 * 1024 * 1024;
@@ -95,7 +100,7 @@ function showItem(item: Item): void {
   const q = <T extends Element>(sel: string) => item.node.querySelector<T>(sel)!;
   const dl = q<HTMLButtonElement>(".dl");
   if (!item.out) {
-    q(".sizes").textContent = noWebp ? "Nicht umgewandelt" : "Wird umgewandelt …";
+    q(".sizes").textContent = noWebp ? T.notConverted : T.converting;
     q(".detail").textContent = "";
     dl.disabled = true;
     return;
@@ -103,10 +108,10 @@ function showItem(item: Item): void {
   const before = item.file.size;
   const after = item.out.blob.size;
   q(".sizes").textContent =
-    `${formatBytes(before)} → ${formatBytes(after)}, ${describeSavings(before, after)}`;
+    `${formatBytes(before, lang)} → ${formatBytes(after, lang)}, ${describeSavings(before, after, lang)}`;
   const parts = [`${item.out.w} × ${item.out.h} px`];
-  if (item.out.marked) parts.push("KI-Hinweis (IPTC) übernommen");
-  else if (markerFor(item.result)) parts.push("KI-Hinweis nicht übernommen");
+  if (item.out.marked) parts.push(T.markerKept);
+  else if (markerFor(item.result)) parts.push(T.markerLost);
   q(".detail").textContent = parts.join(". ");
   dl.disabled = false;
 }
@@ -117,8 +122,7 @@ function updateSummary(): void {
   allBtn.hidden = items.length < 2;
   clearBtn.disabled = items.length === 0;
   if (noWebp) {
-    msg.textContent =
-      "Ihr Browser kann keine WebP-Dateien erzeugen (z. B. ältere Safari-Versionen). Bitte nutzen Sie Chrome, Edge oder Firefox.";
+    msg.textContent = T.noWebp;
   }
   if (done.length < 2) {
     summary.textContent = "";
@@ -127,8 +131,8 @@ function updateSummary(): void {
   const before = done.reduce((s, i) => s + i.file.size, 0);
   const after = done.reduce((s, i) => s + i.out!.blob.size, 0);
   const p = savingsPct(before, after);
-  const diff = p >= 0 ? `${p} % kleiner` : `${-p} % größer`;
-  summary.textContent = `Zusammen: ${formatBytes(before)} → ${formatBytes(after)}, ${diff}`;
+  const diff = p >= 0 ? T.smaller(p) : T.larger(-p);
+  summary.textContent = T.total(`${formatBytes(before, lang)} → ${formatBytes(after, lang)}`, diff);
 }
 
 async function convertAll(only?: Item[]): Promise<void> {
@@ -188,15 +192,15 @@ async function addFiles(files: FileList | File[]): Promise<void> {
   const added: Item[] = [];
   for (const file of Array.from(files)) {
     if (items.length >= MAX_FILES) {
-      skipped.push(`${file.name} (maximal ${MAX_FILES} Bilder)`);
+      skipped.push(`${file.name} (${T.tooMany(MAX_FILES)})`);
       continue;
     }
     if (!ACCEPT.includes(file.type)) {
-      skipped.push(`${file.name} (Format nicht unterstützt)`);
+      skipped.push(`${file.name} (${T.format})`);
       continue;
     }
     if (file.size > MAX_BYTES) {
-      skipped.push(`${file.name} (größer als 40 MB)`);
+      skipped.push(`${file.name} (${T.tooBig})`);
       continue;
     }
     try {
@@ -213,10 +217,10 @@ async function addFiles(files: FileList | File[]): Promise<void> {
       added.push(item);
       addItemView(item);
     } catch {
-      skipped.push(`${file.name} (konnte nicht geöffnet werden)`);
+      skipped.push(`${file.name} (${T.broken})`);
     }
   }
-  if (skipped.length) msg.textContent = `Nicht übernommen: ${skipped.join(", ")}.`;
+  if (skipped.length) msg.textContent = T.skipped(skipped.join(", "));
   updateSummary();
   await convertAll(added);
 }
@@ -249,7 +253,7 @@ allBtn.addEventListener("click", async () => {
   const done = items.filter((i) => i.out);
   if (done.length === 0) return;
   allBtn.disabled = true;
-  msg.textContent = "ZIP wird erstellt …";
+  msg.textContent = T.zipBusy;
   try {
     const names = uniqueNames(done.map((i) => webpFileName(i.file.name)));
     const files = await Promise.all(
@@ -260,13 +264,12 @@ allBtn.addEventListener("click", async () => {
     );
     save(
       new Blob([createZip(files) as Uint8Array<ArrayBuffer>], { type: "application/zip" }),
-      "webp-bilder.zip",
+      T.zipName,
     );
     track("webp_export");
     msg.textContent = "";
   } catch {
-    msg.textContent =
-      "Das ZIP konnte nicht erstellt werden. Bitte laden Sie die Bilder einzeln herunter.";
+    msg.textContent = T.zipFailed;
   } finally {
     allBtn.disabled = false;
   }

@@ -1,0 +1,134 @@
+---
+import Base from "../../../layouts/Base.astro";
+import "../../../styles/pages/klarbild.css";
+
+const features = [
+  {
+    title: "Detects AI images on upload",
+    text: "Klarbild reads the provenance data of every new image (C2PA, IPTC, generator information in XMP, EXIF and PNG). It recognises traces from DALL-E, Midjourney, Firefly, Stable Diffusion and other tools.",
+  },
+  {
+    title: "AI status in the media library",
+    text: "A dedicated column shows which image is AI-generated, partly AI or unclear. Filter, change one by one or with bulk actions. Your decision always takes priority.",
+  },
+  {
+    title: "Visible label on the website",
+    text: "Images marked as AI get a small label in the corner on your website: in content, galleries, cover blocks and featured images. The label is HTML, the image file stays unchanged. By default it reads \u201cKI\u201d (German for AI); developers can change the text with a filter.",
+  },
+  {
+    title: "The AI notice stays in the file",
+    text: "WordPress and many optimisers strip metadata when resizing. Klarbild writes the IPTC notice into every generated image size again. The original is never changed.",
+  },
+  {
+    title: "Alt text addition",
+    text: "If you like, Klarbild appends a short note such as \u201c(AI-generated)\u201d to the alt text, so screen readers announce the label too.",
+  },
+  {
+    title: "Log with CSV export",
+    text: "Every change to the AI status and every IPTC notice written is recorded with date, file and user. Export as CSV, opens directly in Excel.",
+  },
+];
+
+const facts = [
+  "Free, open source (GPL)",
+  "Sends no data, everything runs in your WordPress",
+  "English and German",
+  "WordPress 6.2+, PHP 7.4+",
+];
+
+const limits = [
+  "Many AI images no longer contain provenance data (screenshots, messengers, photo editing). You mark such images yourself in the media library.",
+  "Klarbild does not detect labels that are already burned into the image.",
+  "Images that a theme or page builder shows as a CSS background do not get a label.",
+];
+
+const contact = "mailto:info@dobsonstudio.com?subject=Klarbild";
+---
+
+<Base
+  title="Klarbild: label AI images in WordPress. kenntlich"
+  description="Free WordPress plugin: detects AI images on upload, shows a visible AI label and keeps the IPTC notice in every image size. Sends no data."
+>
+  <main>
+    <section class="wrap hero">
+      <div>
+        <p class="eyebrow">WordPress plugin</p>
+        <h1>Klarbild. <span>Label AI images where they are uploaded.</span></h1>
+        <p class="lead">
+          Klarbild detects AI images in your media library, shows a visible label on your website and
+          makes sure the machine-readable AI notice is kept in every image size.
+        </p>
+        <p class="status">
+          <span class="badge">Coming soon</span>
+          Klarbild is being prepared for the official WordPress plugin directory.
+        </p>
+        <div class="cta">
+          <a href={contact} class="btn">Test early: email us</a>
+          <a href="/en/tools/ai-label-generator/" class="btn ghost">Without WordPress: label generator</a>
+        </div>
+      </div>
+      <figure class="demo" aria-label="Example: image with Klarbild label">
+        <div class="demo-img">
+          <span class="demo-label" role="img" aria-label="AI-generated">KI</span>
+        </div>
+        <figcaption>This is what the label looks like. Corner and colour can be adjusted.</figcaption>
+      </figure>
+    </section>
+
+    <section class="wrap block">
+      <ul class="facts" aria-label="Key facts">
+        {
+          facts.map((t) => (
+            <li>
+              <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+                <path d="M5 10.5l3.2 3.2L15 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              {t}
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section class="wrap block">
+      <h2>What Klarbild does</h2>
+      <div class="grid three">
+        {
+          features.map((f) => (
+            <article class="card">
+              <h3>{f.title}</h3>
+              <p class="muted">{f.text}</p>
+            </article>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="wrap block">
+      <div class="grid two">
+        <article class="card plain">
+          <h3>What Klarbild does not do</h3>
+          <ul class="muted limits">
+            {limits.map((l) => <li>{l}</li>)}
+          </ul>
+        </article>
+        <article class="card plain">
+          <h3>For agencies</h3>
+          <p class="muted">
+            You look after several WordPress sites and need a record of what was labelled when? We
+            are planning an agency mode with a central log. Tell us what you need.
+          </p>
+          <p><a href={contact}>info@dobsonstudio.com</a></p>
+        </article>
+      </div>
+    </section>
+
+    <section class="wrap block">
+      <p class="note">
+        Klarbild helps you label images and analyses metadata. The results are hints, not proof, and
+        do not replace legal advice.
+      </p>
+    </section>
+  </main>
+</Base>
+

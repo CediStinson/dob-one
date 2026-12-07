@@ -131,6 +131,13 @@ Beide Routen liegen unter `/api/*`, weil nur dort der Worker vor den statischen 
 - `/robots.txt` und `/sitemap.xml` kommen aus dem Worker (`run_worker_first`), weil sie absolute Adressen brauchen. 404 über `not_found_handling: "404-page"`.
 - Ablauf zum Start: `docs/06-launch.md`.
 
+## Englisch (T30, Stand 07.12.2026)
+
+- Deutsch unter `/`, Englisch unter `/en/`: Startseite, Label-Generator (`/en/tools/ai-label-generator/`), WebP-Tool (`/en/tools/convert-image-to-webp/`), Klarbild (`/en/klarbild/`). Impressum und Datenschutz nur auf Deutsch (Footer sagt das).
+- Seitenpaare in `apps/web/src/site.ts` (`alt`), Sprache aus dem Pfad (`apps/web/src/lib/i18n.ts`). Kopf hat einen Umschalter DE/EN, `hreflang` erscheint automatisch ab fester Domain.
+- Seitenstile liegen in `apps/web/src/styles/pages/` und gelten für beide Sprachen. Texte der Skripte in `apps/web/src/lib/tool-texts.ts`, Label auf Englisch "AI GENERATED"/"AI MODIFIED".
+- Neue Seite = beide Sprachen anlegen und in `SITE_PAGES` mit `alt` eintragen; Test prüft Paare, Links und Copy-Regeln.
+
 ## Nicht im MVP
 
 Visuelle KI-Erkennung, Video/Audio, Stripe, Mehrsprachigkeit, WP-Plugin-Anbindung (kommt als Erstes danach: Klarbild-Plugin meldet an die SaaS).
@@ -142,7 +149,7 @@ Visuelle KI-Erkennung, Video/Audio, Stripe, Mehrsprachigkeit, WP-Plugin-Anbindun
 
 ## Positionierung (entschieden 26.11.2026)
 
-- **Markt: Deutschland zuerst**, danach AT/CH. Deutsch only im MVP. Englisch erst nach Product-Market-Fit (gleiche Domain, `/en`).
+- **Markt: Deutschland zuerst**, danach AT/CH. Englische Fassung der Tool-Seiten seit 07.12.2026 unter `/en/` (Wunsch Benjamin, T30), Fokus bleibt Deutschland.
 - **Vertrauen vor Reichweite**: DSGVO-maximal, keine Cookies, kein Tracking, keine externen Ressourcen, Datensparsamkeit (Scans speichern nur URL + Ergebnis, keine Bilder).
 - **Hosting-Ehrlichkeit**: Cloudflare und Supabase sind US-Unternehmen (Nutzung über EU-US Data Privacy Framework, Supabase-Region Frankfurt). Wird "gehostet in Deutschland" zum Verkaufsargument, ziehen wir auf Hetzner um. Deshalb Code portabel halten: Hono läuft auch auf Node, keine Cloudflare-only-Features ohne Not.
 - **Domain**: kenntlich.de vergeben, .ai zu teuer. Favorit kenntlich.eu (EU-Recht, später DACH-tauglich), Fallback kenntlich.app.

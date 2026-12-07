@@ -5,7 +5,10 @@ interface Props {
   items: readonly FaqItem[];
   title?: string;
 }
-const { items, title = "Häufige Fragen" } = Astro.props;
+import { langOfPath } from "../lib/i18n.ts";
+const lang = langOfPath(Astro.url.pathname);
+const { items, title = lang === "en" ? "Frequently asked questions" : "Häufige Fragen" } =
+  Astro.props;
 const external = (href: string) => /^https?:\/\//.test(href);
 ---
 

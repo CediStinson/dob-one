@@ -17,17 +17,44 @@ export interface SitePage {
   path: string;
   /** Wann sich der Inhalt zuletzt nennenswert geändert hat (JJJJ-MM-TT). */
   lastmod: string;
+  /** Gleiche Seite in der anderen Sprache (hreflang, Sprachumschalter). */
+  alt?: string;
 }
 
 /** Alle Seiten, die in die Sitemap gehören. Seiten mit noindex gehören nicht hinein (Test prüft das). */
 export const SITE_PAGES: readonly SitePage[] = [
-  { path: "/", lastmod: "2026-12-03" },
-  { path: "/tools/ki-label-generator/", lastmod: "2026-12-05" },
-  { path: "/tools/bild-in-webp-umwandeln/", lastmod: "2026-12-05" },
-  { path: "/klarbild/", lastmod: "2026-12-03" },
+  { path: "/", lastmod: "2026-12-07", alt: "/en/" },
+  {
+    path: "/tools/ki-label-generator/",
+    lastmod: "2026-12-07",
+    alt: "/en/tools/ai-label-generator/",
+  },
+  {
+    path: "/tools/bild-in-webp-umwandeln/",
+    lastmod: "2026-12-07",
+    alt: "/en/tools/convert-image-to-webp/",
+  },
+  { path: "/klarbild/", lastmod: "2026-12-07", alt: "/en/klarbild/" },
   { path: "/impressum/", lastmod: "2026-11-27" },
   { path: "/datenschutz/", lastmod: "2026-12-06" },
+  { path: "/en/", lastmod: "2026-12-07", alt: "/" },
+  {
+    path: "/en/tools/ai-label-generator/",
+    lastmod: "2026-12-07",
+    alt: "/tools/ki-label-generator/",
+  },
+  {
+    path: "/en/tools/convert-image-to-webp/",
+    lastmod: "2026-12-07",
+    alt: "/tools/bild-in-webp-umwandeln/",
+  },
+  { path: "/en/klarbild/", lastmod: "2026-12-07", alt: "/klarbild/" },
 ];
+
+/** Gegenstück in der anderen Sprache, sonst null (z. B. Impressum gibt es nur auf Deutsch). */
+export function altPath(path: string): string | null {
+  return SITE_PAGES.find((p) => p.path === path)?.alt ?? null;
+}
 
 /** Absolute URL für einen Pfad, oder null solange die Domain offen ist. */
 export function canonicalUrl(path: string): string | null {

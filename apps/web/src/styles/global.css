@@ -177,7 +177,7 @@ h3 {
   .wrap {
     padding: 0 16px;
   }
-  .top nav a:not(.btn) {
+  .top nav a:not(.btn):not(.lang) {
     display: none;
   }
 }

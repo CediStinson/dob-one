@@ -1,0 +1,142 @@
+---
+import Base from "../../../../layouts/Base.astro";
+import "../../../../styles/pages/webp-tool.css";
+import Faq from "../../../../components/Faq.astro";
+import { WEBP_FAQ_EN } from "../../../../lib/faq.ts";
+import { QUALITY } from "../../../../lib/webp/convert.ts";
+
+const sizes = [
+  ["0", "Original"],
+  ["2560", "2560 px"],
+  ["1920", "1920 px"],
+  ["1280", "1280 px"],
+] as const;
+---
+
+<Base
+  title="Convert images to WebP: PNG and JPG for free. kenntlich"
+  description="Convert PNG and JPG to WebP for free, right in your browser. Smaller files, faster website. Your images are not uploaded."
+>
+  <main class="wrap tool">
+    <p class="eyebrow">Free Tool</p>
+    <h1>Convert PNG and JPG to WebP</h1>
+    <p class="lead">
+      WebP images are usually much smaller than PNG or JPG and look the same. Your website loads
+      faster, which helps your visitors and your Google ranking.
+    </p>
+    <ul class="facts">
+      <li>Your images never leave your browser</li>
+      <li>No login, no cookies</li>
+      <li>Up to 30 images at once</li>
+    </ul>
+
+    <div class="layout">
+      <form id="webp-options" class="panel" aria-label="Settings">
+        <fieldset>
+          <legend>Quality <output id="quality-out" for="quality">{QUALITY.default}</output></legend>
+          <input
+            id="quality"
+            name="quality"
+            type="range"
+            min={QUALITY.min}
+            max={QUALITY.max}
+            step="1"
+            value={QUALITY.default}
+          />
+          <p class="help">80 to 85 is usually ideal for websites. Higher means larger files.</p>
+        </fieldset>
+
+        <fieldset>
+          <legend>Maximum edge length</legend>
+          <div class="seg two">
+            {
+              sizes.map(([v, l]) => (
+                <label>
+                  <input type="radio" name="maxEdge" value={v} checked={v === "0"} />
+                  <span>{l}</span>
+                </label>
+              ))
+            }
+          </div>
+          <p class="help">Shrinking large photos to 1920 px often saves the most. Smaller images are never enlarged.</p>
+        </fieldset>
+
+        <fieldset>
+          <legend>AI labelling</legend>
+          <label class="opt">
+            <input type="checkbox" name="keepMarker" checked />
+            Keep the AI notice from the metadata
+          </label>
+          <p class="help">
+            Converting removes metadata. If the original contains an AI notice, we write it into
+            the WebP file as IPTC information.
+          </p>
+        </fieldset>
+      </form>
+
+      <section class="work" aria-label="Images">
+        <label id="drop" class="drop" for="files">
+          <strong>Drag images here or choose files</strong>
+          <span>PNG, JPEG, WebP, AVIF, GIF, BMP. Up to 40 MB per image.</span>
+          <input
+            id="files"
+            type="file"
+            accept="image/png,image/jpeg,image/webp,image/avif,image/gif,image/bmp"
+            multiple
+          />
+        </label>
+        <p id="tool-msg" class="msg" role="status" aria-live="polite"></p>
+        <p id="summary" class="summary" aria-live="polite"></p>
+        <div class="bulk">
+          <button type="button" id="download-all" class="btn" hidden disabled
+            >Download all as ZIP</button
+          >
+          <button type="button" id="clear-all" class="btn ghost" disabled>Remove all</button>
+        </div>
+        <ul id="items" class="items"></ul>
+      </section>
+    </div>
+
+    <template id="item-template">
+      <li class="row">
+        <div>
+          <p class="name"></p>
+          <p class="sizes"></p>
+          <p class="detail"></p>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn small dl" disabled>Download</button>
+          <button type="button" class="btn small ghost rm">Remove</button>
+        </div>
+      </li>
+    </template>
+
+    <section class="note-block">
+      <h2>Good to know</h2>
+      <ul class="muted">
+        <li>
+          The conversion runs entirely in your browser. Nothing is uploaded or stored.
+        </li>
+        <li>
+          Other metadata (EXIF, camera, C2PA credentials) is not kept. Keep your original.
+        </li>
+        <li>
+          You may have to label AI images visibly. You can do that with the <a
+            href="/en/tools/ai-label-generator/">AI label generator</a
+          >, which can also save directly as WebP.
+        </li>
+        <li>
+          WordPress and most website builders have displayed WebP for years. Transparency is
+          preserved, animated GIFs are converted to a still image.
+        </li>
+      </ul>
+    </section>
+
+    <Faq items={WEBP_FAQ_EN} />
+  </main>
+</Base>
+
+<script>
+  import "../../../../scripts/webp-tool.ts";
+</script>
+

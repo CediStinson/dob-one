@@ -1,4 +1,5 @@
 import type { DetectResult, EmbedSourceType } from "@dob-one/detect";
+import type { Lang } from "../i18n.ts";
 
 /** Reine Hilfsfunktionen für das WebP-Tool (T13), ohne DOM, getestet. */
 
@@ -29,11 +30,12 @@ export function webpFileName(name: string): string {
   return `${base}.webp`;
 }
 
-/** "1,4 MB", "820 KB", "512 B" (1 KB = 1024 B). */
-export function formatBytes(n: number): string {
+/** "1,4 MB", "820 KB", "512 B" (1 KB = 1024 B). Englisch mit Punkt: "1.4 MB". */
+export function formatBytes(n: number, lang: Lang = "de"): string {
   if (n < 1024) return `${n} B`;
   if (n < 1024 * 1024) return `${Math.round(n / 1024)} KB`;
-  return `${(n / 1024 / 1024).toFixed(1).replace(".", ",")} MB`;
+  const mb = (n / 1024 / 1024).toFixed(1);
+  return `${lang === "en" ? mb : mb.replace(".", ",")} MB`;
 }
 
 /** Ersparnis in Prozent (negativ = größer geworden). */
@@ -42,8 +44,13 @@ export function savingsPct(before: number, after: number): number {
   return Math.round((1 - after / before) * 100);
 }
 
-export function describeSavings(before: number, after: number): string {
+export function describeSavings(before: number, after: number, lang: Lang = "de"): string {
   const p = savingsPct(before, after);
+  if (lang === "en") {
+    if (p > 0) return `${p} % smaller`;
+    if (p === 0) return "same size";
+    return `${-p} % larger. The original is already well compressed.`;
+  }
   if (p > 0) return `${p} % kleiner`;
   if (p === 0) return "gleich groß";
   return `${-p} % größer. Das Original ist hier schon gut komprimiert.`;

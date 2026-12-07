@@ -19,7 +19,7 @@ import {
   MAX_TEXT,
   outputType,
   TEXT_SIZE,
-  TEXT_TEMPLATE,
+  TEXT_TEMPLATES,
   VARIANT_EXTRA,
   type ColorPreset,
   type ExportFormat,
@@ -31,6 +31,11 @@ import { drawLabeled, LABEL_FONT } from "../lib/label/render.ts";
 import { describe } from "../lib/label/verdict.ts";
 import { createZip, uniqueNames } from "../lib/zip.ts";
 import { track } from "./stats.ts";
+import { pageLang } from "../lib/i18n.ts";
+import { LABEL_TEXTS } from "../lib/tool-texts.ts";
+
+const lang = pageLang();
+const T = LABEL_TEXTS[lang];
 
 const MAX_FILES = 20;
 const MAX_BYTES = 40 * 1024 * 1024;
@@ -75,7 +80,7 @@ function pick<T extends string>(value: unknown, allowed: readonly T[], fallback:
 
 const POSITIONS = ["top-left", "top-right", "bottom-left", "bottom-right"] as const;
 const FORMATS = ["original", "png", "jpg", "webp"] as const;
-const pct = (n: number) => `${String(n).replace(".", ",")} %`;
+const pct = (n: number) => `${String(n).replace(".", T.decimal)} %`;
 
 function readOptions(): LabelOptions {
   const data = new FormData(form);
@@ -108,12 +113,13 @@ function readOptions(): LabelOptions {
       color,
       sizePct,
       position,
+      lang,
     };
   }
 
   const custom = data.get("textSource") === "custom";
   customText.disabled = !custom;
-  const text = custom ? customText.value.slice(0, MAX_TEXT) : TEXT_TEMPLATE;
+  const text = custom ? customText.value.slice(0, MAX_TEXT) : TEXT_TEMPLATES[lang];
   const opacity = clampOpacity(Number(data.get("opacity")) / 100);
   const gray = clamp(Number(data.get("gray")), 0, 100, DEFAULT_TEXT.gray);
   const sizePct = clamp(
@@ -123,7 +129,7 @@ function readOptions(): LabelOptions {
     TEXT_SIZE.default,
   );
   opacityOut.value = `${Math.round(opacity * 100)} %`;
-  grayOut.value = gray === 0 ? "Schwarz" : gray === 100 ? "Weiß" : `${gray} %`;
+  grayOut.value = gray === 0 ? T.black : gray === 100 ? T.white : `${gray} %`;
   textSizeOut.value = pct(sizePct);
   return { mode, text, gray, opacity, sizePct, position };
 }
@@ -174,7 +180,7 @@ async function exportBlob(item: Item): Promise<{ blob: Blob; name: string }> {
   // Manche Browser können kein WebP schreiben und liefern PNG: dann auch als PNG benennen.
   const actual = outputType(blob.type, "original");
   const marked = await embedMarker(blob, actual.type, w, h);
-  return { blob: marked, name: labeledFileName(item.file.name, actual.ext) };
+  return { blob: marked, name: labeledFileName(item.file.name, actual.ext, lang) };
 }
 
 function readMarker(): EmbedSourceType | null {
@@ -220,7 +226,7 @@ async function download(item: Item): Promise<void> {
     save(blob, name);
     track("label_export", 1);
   } catch {
-    msg.textContent = `${item.file.name} konnte nicht exportiert werden.`;
+    msg.textContent = T.exportFailed(item.file.name);
   }
 }
 
@@ -230,14 +236,14 @@ function addItemView(item: Item): void {
   node.querySelector(".name")!.textContent = item.file.name;
   const verdict = node.querySelector<HTMLDivElement>(".verdict")!;
   if (item.result) {
-    const v = describe(item.result);
+    const v = describe(item.result, lang);
     verdict.dataset.tone = v.tone;
     verdict.querySelector("strong")!.textContent = v.title;
     verdict.querySelector("span")!.textContent = v.detail;
   } else {
     verdict.dataset.tone = "unclear";
-    verdict.querySelector("strong")!.textContent = "Metadaten nicht lesbar";
-    verdict.querySelector("span")!.textContent = "Die Datei konnte nicht ausgewertet werden.";
+    verdict.querySelector("strong")!.textContent = T.unreadableTitle;
+    verdict.querySelector("span")!.textContent = T.unreadableDetail;
   }
   node
     .querySelector<HTMLButtonElement>(".dl")!
@@ -256,15 +262,15 @@ async function addFiles(files: FileList | File[]): Promise<void> {
   const skipped: string[] = [];
   for (const file of Array.from(files)) {
     if (items.length >= MAX_FILES) {
-      skipped.push(`${file.name} (maximal ${MAX_FILES} Bilder)`);
+      skipped.push(`${file.name} (${T.tooMany(MAX_FILES)})`);
       continue;
     }
     if (!ACCEPT.includes(file.type)) {
-      skipped.push(`${file.name} (Format nicht unterstützt)`);
+      skipped.push(`${file.name} (${T.format})`);
       continue;
     }
     if (file.size > MAX_BYTES) {
-      skipped.push(`${file.name} (größer als 40 MB)`);
+      skipped.push(`${file.name} (${T.tooBig})`);
       continue;
     }
     try {
@@ -277,15 +283,15 @@ async function addFiles(files: FileList | File[]): Promise<void> {
       }
       const canvas = document.createElement("canvas");
       canvas.setAttribute("role", "img");
-      canvas.setAttribute("aria-label", `Vorschau ${file.name} mit Label`);
+      canvas.setAttribute("aria-label", T.previewAria(file.name));
       const item: Item = { file, bitmap, result, canvas };
       items.push(item);
       addItemView(item);
     } catch {
-      skipped.push(`${file.name} (konnte nicht geöffnet werden)`);
+      skipped.push(`${file.name} (${T.broken})`);
     }
   }
-  if (skipped.length) msg.textContent = `Nicht übernommen: ${skipped.join(", ")}.`;
+  if (skipped.length) msg.textContent = T.skipped(skipped.join(", "));
   renderAll();
 }
 
@@ -319,7 +325,7 @@ drop.addEventListener("drop", (e) => {
 });
 allBtn.addEventListener("click", async () => {
   allBtn.disabled = true;
-  msg.textContent = "ZIP wird erstellt …";
+  msg.textContent = T.zipBusy;
   try {
     const files: { name: string; data: Uint8Array }[] = [];
     for (const item of items) {
@@ -328,15 +334,11 @@ allBtn.addEventListener("click", async () => {
     }
     const names = uniqueNames(files.map((f) => f.name));
     const zip = createZip(files.map((f, i) => ({ name: names[i]!, data: f.data })));
-    save(
-      new Blob([zip as Uint8Array<ArrayBuffer>], { type: "application/zip" }),
-      "ki-label-bilder.zip",
-    );
+    save(new Blob([zip as Uint8Array<ArrayBuffer>], { type: "application/zip" }), T.zipName);
     track("label_export", files.length);
     msg.textContent = "";
   } catch {
-    msg.textContent =
-      "Das ZIP konnte nicht erstellt werden. Bitte laden Sie die Bilder einzeln herunter.";
+    msg.textContent = T.zipFailed;
   } finally {
     allBtn.disabled = items.length === 0;
   }
